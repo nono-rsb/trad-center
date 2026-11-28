@@ -301,7 +301,7 @@
     });
     if (me) { const ring = mesh(new T.TorusGeometry(.42, .035, 8, 28), new T.MeshBasicMaterial({ color: 0xffd23f }), 0, .03, 0, false); ring.rotation.x = Math.PI / 2; g.add(ring); g.userData.ring = ring; }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    let pose = null, emo = null, crouchK = 0, crouchT = 0, airV = null, landT = 0, lean = 0, leanT = 0, ph = 0;
+    let runK = 0, pose = null, emo = null, crouchK = 0, crouchT = 0, airV = null, landT = 0, lean = 0, leanT = 0, ph = 0;
     const tg = {}, cur = {};
     const JT = {
       hipL: [J.L.hip, 'x'], hipR: [J.R.hip, 'x'], hipLz: [J.L.hip, 'z'], hipRz: [J.R.hip, 'z'], knL: [J.L.kn, 'x'], knR: [J.R.kn, 'x'],
@@ -320,17 +320,17 @@
     };
     const smooth = dt => dt ? 1 - Math.exp(-20 * dt) : 1;
     function set(ph, amp, run, t, dt) {
-      const s = Math.sin(ph), c = Math.cos(ph), A = run ? .85 : .5, K = run ? 1.5 : .85, B = run ? .8 : .45, idle = 1 - Math.min(1, amp * 1.6);
+      const s = Math.sin(ph), c = Math.cos(ph), A = .5 + .35 * run, K = .85 + .65 * run, B = .45 + .35 * run, idle = 1 - Math.min(1, amp * 1.6);
       for (const k in JT) tg[k] = 0;
       tg.py = .95; tg.px = 0;
       // marche / course
       tg.hipL = -s * A * amp; tg.hipR = s * A * amp;
       tg.knL = Math.max(0, c) * K * amp + .05; tg.knR = Math.max(0, -c) * K * amp + .05;
       tg.shL = s * B * amp; tg.shR = -s * B * amp;
-      tg.elL = tg.elR = -(run ? 1.3 : .25) * amp - .08;
+      tg.elL = tg.elR = -(.25 + 1.05 * run) * amp - .08;
       tg.shLz = -.06; tg.shRz = .06;
-      tg.py = .95 - (run ? .05 : 0) * amp + Math.abs(c) * (run ? .05 : .025) * amp;
-      tg.spX = (run ? .2 : .04) * amp; tg.spY = s * .08 * amp; tg.hpY = -s * .06 * amp; tg.hpZ = s * .03 * amp;
+      tg.py = .95 - .05 * run * amp + Math.abs(c) * (.025 + .025 * run) * amp;
+      tg.spX = (.04 + .16 * run) * amp; tg.spY = s * .08 * amp; tg.hpY = -s * .06 * amp; tg.hpZ = s * .03 * amp;
       tg.spZ = -lean * .14 * (.5 + amp);                               // se penche dans les virages
       tg.hdX = -tg.spX * .6; tg.hdY = -tg.spY * .6;                    // la tête reste stable
       // vie au repos : regarde autour de lui, transfert de poids, bras qui ballent, respiration
@@ -373,7 +373,7 @@
     }
     g.userData.walk = (t, k) => set(t * 5 + k, 1, false, t);
     g.userData.still = t => set(0, 0, false, t || 0);
-    g.userData.step = (dt, speed, run, t) => { tick(dt); ph += dt * (run ? 11 : 7.5) * Math.min(1.4, speed / (run ? 6.5 : 3.2)); set(ph, Math.min(1, speed / 1.2) * (1 - .35 * crouchK), run, t, dt); };
+    g.userData.step = (dt, speed, run, t) => { tick(dt); runK += ((run ? 1 : 0) - runK) * Math.min(1, dt * 6); ph += dt * (7.5 + 3.5 * runK) * Math.min(1.5, speed / (3.2 + 3.3 * runK)); set(ph, Math.min(1, speed / 1.2) * (1 - .35 * crouchK), runK, t, dt); };
     g.userData.pose = p => { pose = p; };
     g.userData.emote = name => { if (!EM[name] || pose) return 0; emo = { n: name, u: 0 }; return EM[name].d; };
     g.userData.emoting = () => !!emo;
@@ -1358,22 +1358,24 @@
     const mx = (sy * f - cy * s), mz = (cy * f + sy * s), ml = Math.hypot(mx, mz) || 1;
     Wk.moving = len > .05;
     const r = .32;
-    if (Wk.moving) {
-      const step = v * dt, dx = mx / ml * step, dz = mz / ml * step, lim = limit(), was = hit(Wk.x, Wk.z, r) || vehHit(Wk.x, Wk.z, r);
+    const tv = Wk.moving ? v : 0; Wk.sv = Wk.sv || 0; Wk.sv += (tv - Wk.sv) * Math.min(1, dt * (tv > Wk.sv ? 8 : 11)); if (Wk.sv < .04) Wk.sv = 0;
+    if (Wk.moving) { Wk.dx = mx / ml; Wk.dz = mz / ml; }
+    if (Wk.sv > 0) {
+      const step = Wk.sv * dt, dx = (Wk.dx || 0) * step, dz = (Wk.dz || 0) * step, lim = limit(), was = hit(Wk.x, Wk.z, r) || vehHit(Wk.x, Wk.z, r);
       const nx = Math.max(-lim, Math.min(lim, Wk.x + dx)); if (was || !(hit(nx, Wk.z, r) || vehHit(nx, Wk.z, r))) Wk.x = nx;
       const nz = Math.max(-lim, Math.min(lim + (door && door.open ? 3 : 0), Wk.z + dz)); if (was || !(hit(Wk.x, nz, r) || vehHit(Wk.x, nz, r))) Wk.z = nz;
       Wk.dist += step; if (run) Wk.runDist += step;
-      const want = Math.atan2(dx, dz); let da = want - Wk.face; da = Math.atan2(Math.sin(da), Math.cos(da)); Wk.face += da * Math.min(1, dt * 12);
+      if (Wk.moving) { const want = Math.atan2(dx, dz); let da = want - Wk.face; da = Math.atan2(Math.sin(da), Math.cos(da)); Wk.face += da * Math.min(1, dt * 10); }
     }
     if (Wk.fp) Wk.face = Wk.yaw;
     if (Wk.moving && Wk.emote) { avatarW.userData.cancelEmote(); Wk.emote = null; }
     if (Wk.emote && !avatarW.userData.emoting()) Wk.emote = null;
     { let dtn = Wk.face - (Wk._pf == null ? Wk.face : Wk._pf); dtn = Math.atan2(Math.sin(dtn), Math.cos(dtn)); Wk._pf = Wk.face; avatarW.userData.turn(Wk.moving ? dtn / Math.max(dt, .001) / 6 : 0); }
     avatarW.userData.crouch(crouch);
-    avatarW.userData.step(dt, Wk.moving ? v : 0, run, t);
+    avatarW.userData.step(dt, Wk.sv, run, t);
     Wk.y += (ground(Wk.x, Wk.z) - Wk.y) * Math.min(1, dt * 14);
     avatarW.position.set(Wk.x, Wk.y + Wk.h, Wk.z); avatarW.rotation.y = Wk.face; avatarW.visible = !Wk.fp;
-    placeCamera(Wk.x, Wk.y + Wk.h * .5 - (crouch ? .35 : 0), Wk.z, 1.66, Wk.d);
+    { const cy2 = Wk.y + Wk.h * .5 - (crouch ? .35 : 0), ck = Math.min(1, dt * 14); if (Wk.cx == null || Math.hypot(Wk.x - Wk.cx, Wk.z - Wk.cz) > 4 || Wk.fp) { Wk.cx = Wk.x; Wk.cy = cy2; Wk.cz = Wk.z; } else { Wk.cx += (Wk.x - Wk.cx) * ck; Wk.cy += (cy2 - Wk.cy) * ck; Wk.cz += (Wk.z - Wk.cz) * ck; } placeCamera(Wk.cx, Wk.cy, Wk.cz, 1.66, Wk.d); }
     if (zone) { Wk.near = null; Wk.nearVeh = null; Wk.nearDoor = false; return; }
     if (inside) { // dans la maison : la porte, la sortie
       Wk.nearDoor = Math.hypot(Wk.x - 0, Wk.z - room.D / 2) < 1.7;
