@@ -104,3 +104,16 @@ body.wk-on { overflow: hidden; }
 #wk-fly b { display: block; font-size: 4rem; animation: flyup 1.4s ease-in-out infinite; }
 #wk-fly span { font-size: 1.1rem; opacity: .9; }
 @keyframes flyup { 50% { transform: translate(18px, -14px) rotate(-8deg); } }
+
+/* Lunette de fusil */
+#wk-scope { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 33vmin, rgba(0,0,0,.92) 33.6vmin); }
+#wk-scope[hidden] { display: none; }
+#wk-scope .sc-ret { position: absolute; inset: 0; }
+#wk-scope .sc-ret::before, #wk-scope .sc-ret::after { content: ''; position: absolute; background: rgba(10,10,10,.9); }
+#wk-scope .sc-ret::before { left: 50%; top: calc(50% - 33vmin); width: 2px; height: 66vmin; margin-left: -1px; }
+#wk-scope .sc-ret::after { top: 50%; left: calc(50% - 33vmin); height: 2px; width: 66vmin; margin-top: -1px; }
+#wk-scope .sc-ret i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 6px #ff3b3b; z-index: 2; }
+#wk-scope .sc-dist { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); color: #fff; font-size: 1.1rem; text-shadow: 0 1px 4px #000; }
+#wk-scope .sc-br { position: absolute; left: 50%; bottom: 4.5vh; transform: translateX(-50%); color: #cfd6df; font-size: .8rem; text-shadow: 0 1px 4px #000; }
+.wk-ads { display: none; }
+@media (pointer: coarse) { .wk-ads { display: grid; place-items: center; position: absolute; right: 22px; bottom: calc(210px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: rgba(20,12,35,.6); font-size: 26px; pointer-events: auto; } .wk-ads[hidden] { display: none; } }
