@@ -29,13 +29,22 @@ service cloud.firestore {
       allow update: if signedIn() && uid == me()
         && request.resource.data.pseudoLower == resource.data.pseudoLower
         && request.resource.data.pseudo == resource.data.pseudo
-        && (!('nw' in request.resource.data) || (request.resource.data.nw is number && request.resource.data.nw < 1e14));
+        && (!('nw' in request.resource.data) || (request.resource.data.nw is number && request.resource.data.nw < 1e14))
+        // un joueur ne peut pas se déclarer « serveur » ni changer son statut de robot
+        && request.resource.data.get('bot', false) == resource.data.get('bot', false);
     }
 
     // Sauvegarde privée de la partie
     match /saves/{uid} {
-      allow read, write: if signedIn() && uid == me();
+      allow read: if signedIn() && uid == me();
       allow read: if isAdmin();
+      // écriture : seulement ses propres champs, taille bornée (pas de document géant, pas de champs inattendus)
+      allow create, update: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['state', 'updatedAt', 'nw', 'dev', 'modReports'])
+        && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() < 900000))
+        && (!('nw' in request.resource.data) || (request.resource.data.nw is number && request.resource.data.nw < 1e14))
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is number);
+      allow delete: if signedIn() && uid == me();
     }
 
     // Liste des joueurs bloqués (lue par tous, modifiée par le créateur seulement)
