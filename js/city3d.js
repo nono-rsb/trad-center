@@ -1340,7 +1340,8 @@
     if (Wk.fp) { lookDir(_v); camera.position.set(px, py + eye, pz); camera.lookAt(px + _v.x, py + eye + _v.y, pz + _v.z); return; }
     const sy = Math.sin(Wk.yaw), cy = Math.cos(Wk.yaw), pit = Math.max(.02, Wk.pitch), cp = Math.cos(pit), sp = Math.sin(pit), ty = py + eye * .92;
     let d = dist;
-    for (let q = .6; q <= dist; q += .3) { if (inBox(px - sy * cp * q, ty + sp * q, pz - cy * cp * q)) { d = Math.max(minD || .9, q - .4); break; } }
+    const nc = zone && zone.id === 'riviera' && Wk.mode === 'zact'; // en jet ski, les murs invisibles de la mer ne gênent pas la caméra
+    for (let q = .6; q <= dist; q += .3) { if (!nc && inBox(px - sy * cp * q, ty + sp * q, pz - cy * cp * q)) { d = Math.max(minD || .9, q - .4); break; } }
     camera.position.set(px - sy * cp * d, ty + sp * d, pz - cy * cp * d); camera.lookAt(px, ty, pz);
   }
   function shadowsFollow(x, z) { const s = sun.shadow.camera, R2 = inside ? 30 : 42; if (s.right !== R2) { s.left = s.bottom = -R2; s.right = s.top = R2; s.updateProjectionMatrix(); } sun.position.set(x + 40, 90, z + 28); sun.target.position.set(x, 0, z); }
