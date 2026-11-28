@@ -60,7 +60,7 @@
       <div class="wk-chat" id="wk-chat"></div>
       <div class="wk-say" id="wk-say" hidden><input maxlength="80" placeholder="Message à tes amis…" enterkeyhint="send"><button data-wk="say">Envoyer</button></div>
       <div class="wk-help" id="wk-help">${touch() ? '🕹️ Joystick pour marcher · glisse l\'écran pour regarder · touche les boutons qui apparaissent' : '<b>ZQSD</b> marcher · <b>Maj</b> courir · <b>Espace</b> sauter · <b>C</b> s\'accroupir · <b>H</b> gestes · <b>clique</b> puis souris pour regarder · <b>V</b> vue 1re personne · <b>E</b> entrer · <b>F</b> véhicule · <b>G</b> garage · <b>I</b> sac · <b>T</b> parler · <b>Échap</b> libère la souris'}</div>
-      <div class="wk-joy" id="wk-joy"><i></i></div><button class="wk-run" data-wk="run">🏃</button><button class="wk-jump" data-wk="jump">🦘</button><button class="wk-crouch" data-wk="crouch">🧎</button><button class="wk-fire" data-wk="fire" hidden>🔫</button>
+      <div class="wk-joy" id="wk-joy"><i></i></div><button class="wk-run" data-wk="run">🏃</button><button class="wk-jump" data-wk="jump">🦘</button><button class="wk-crouch" data-wk="crouch">🧎</button><button class="wk-fire" data-wk="fire" hidden>🔫</button><button class="wk-ads" data-wk="ads" hidden>🔭</button><div id="wk-scope" hidden><div class="sc-ret"><i></i></div><b class="sc-dist"></b><small class="sc-br"></small></div>
     </div>`;
   };
   function avatarOpt() {
@@ -143,7 +143,7 @@
     const sp = $('#wk-speed'); if (sp) { sp.hidden = k.mode !== 'drive'; if (k.mode === 'drive') sp.querySelector('b').textContent = Math.round(k.kmh); }
     const cr = $('#wk-cross'); if (cr) cr.hidden = !(k.fp || k.mode === 'tir');
     const dc = $('#wk-deco'); if (dc) { const h = v.house && v.house(); dc.hidden = !(h && h.me && !h.apt); }
-    const zf = v.zoneInfo && v.zoneInfo(), fire = document.querySelector('.wk-fire'); if (fire) fire.hidden = !(k.mode === 'tir' || (zf && zf.fire));
+    const zf = v.zoneInfo && v.zoneInfo(), fire = document.querySelector('.wk-fire'); if (fire) fire.hidden = !(k.mode === 'tir' || (zf && zf.fire)); const ab = document.querySelector('.wk-ads'); if (ab) ab.hidden = !(zf && zf.ads);
     const gm = $('#wk-game'); if (gm) { gm.hidden = !(k.mode === 'ride' || k.mode === 'tir' || k.lock); if (k.mode === 'ride') gm.innerHTML = k.rideKind === 'manege' ? `🎠 Manège · encore <b>${Math.ceil(k.rideLeft || 0)} s</b>` : `🎡 Grande roue · encore <b>${Math.ceil(k.rideLeft || 0)} s</b> · regarde la ville !`; }
     const ri = v.raceInfo && v.raceInfo(), bi = v.bumpInfo && v.bumpInfo();
     if (gm && ri) { gm.hidden = false; gm.innerHTML = ri.countdown ? `<span class="wk-big">${ri.countdown}</span>` : `🏁 Tour <b>${ri.lap}/${ri.laps}</b> · ${ri.pos}<sup>${ri.pos === 1 ? 'er' : 'e'}</sup>/${ri.count} · ⏱️ ${ri.time.toFixed(1)} s${ri.best ? ` · meilleur ${ri.best.toFixed(2)} s` : ''}`; }
@@ -188,6 +188,15 @@
       flight(to === 'home' ? 'Retour à Trad City…' : `${jet ? 'Décollage en jet privé' : 'Embarquement'} · ${z[2]}…`, () => { if (to === 'home') v.leaveZone(); else v.travel(to); });
     };
   }
+  // lunette : réticule qui oscille (respiration), distance, souffle retenu (Maj)
+  (function scopeLoop() {
+    const v = V(), el = document.getElementById('wk-scope');
+    if (el && v && v.huntScope) {
+      const sc = on ? v.huntScope() : null, show = !!(sc && sc.k > .55); if (el.hidden === show) el.hidden = !show;
+      if (show) { const r = el.querySelector('.sc-ret'); r.style.transform = `translate(${(sc.sx * 50).toFixed(2)}vw, ${(-sc.sy * 50).toFixed(2)}vh)`; el.querySelector('.sc-dist').textContent = sc.dist ? '📏 ' + Math.round(sc.dist) + ' m' : ''; el.querySelector('.sc-br').textContent = sc.breath < 3 ? 'Souffle : ' + '█'.repeat(Math.ceil(sc.breath)) + ' (Maj)' : 'Maj : retenir son souffle'; }
+    }
+    requestAnimationFrame(scopeLoop);
+  })();
   /* ---------- Gestes (😀) : visibles par les amis ---------- */
   function emoteMenu() {
     const v = V(); if (!v || v.walkState.mode !== 'walk') return;
@@ -601,6 +610,9 @@
     const k = v.walkState; k.yaw -= e.movementX * .0024; k.pitch = k.fp || k.mode === 'tir' || k.mode === 'ride' ? Math.max(-1.3, Math.min(1.3, k.pitch + e.movementY * .0022)) : Math.max(.02, Math.min(1.2, k.pitch + e.movementY * .0022)); k.lookAt = Date.now() + 1500;
   });
   document.addEventListener('pointerlockchange', () => { const h = $('#wk-help'); if (h) h.classList.toggle('locked', !!document.pointerLockElement); });
+  document.addEventListener('mousedown', e => { const v0 = V(); if (on && v0 && e.button === 2 && v0.huntAds) { v0.huntAds(true); e.preventDefault(); } });
+  document.addEventListener('mouseup', e => { const v0 = V(); if (on && v0 && e.button === 2 && v0.huntAds) v0.huntAds(false); });
+  document.addEventListener('contextmenu', e => { if (on) e.preventDefault(); });
   document.addEventListener('mousedown', e => {
     const v = V(); if (!on || !v || e.button !== 0) return;
     if (document.pointerLockElement === v.canvas()) { const zi = v.zoneInfo && v.zoneInfo(); if (zi && zi.fire) shoot(); else if (v.walkState.mode === 'tir') shoot(); else if (v.decoPlacing && v.decoPlacing()) act('KeyE'); }
@@ -613,6 +625,7 @@
       if (a === 'exit') return W.stop();
       if (a === 'run') { const v = V(); if (v) { v.walkState.joy.run = !v.walkState.joy.run; b.classList.toggle('on', v.walkState.joy.run); } return; }
       if (a === 'fire') return shoot();
+      if (a === 'ads') { const v = V(); if (v) { const sc = v.huntScope && v.huntScope(); v.huntAds(!(sc && sc.k > .5)); } return; }
       if (a === 'jump') { const v = V(); if (v) { v.walkState.joy.jump = true; setTimeout(() => { v.walkState.joy.jump = false; }, 120); } return; }
       if (a === 'crouch') { const v = V(); if (v) { v.walkState.joy.crouch = !v.walkState.joy.crouch; b.classList.toggle('on', v.walkState.joy.crouch); } return; }
       if (a === 'emote') { const v = V(); if (v) doEmote(b.dataset.e); const m = $('#wk-emotes'); if (m) m.hidden = true; return; }
