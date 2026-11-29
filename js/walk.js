@@ -60,7 +60,7 @@
       <div class="wk-chat" id="wk-chat"></div>
       <div class="wk-say" id="wk-say" hidden><input maxlength="80" placeholder="Message à tes amis…" enterkeyhint="send"><button data-wk="say">Envoyer</button></div>
       <div class="wk-help" id="wk-help">${touch() ? '🕹️ Joystick pour marcher · glisse l\'écran pour regarder · touche les boutons qui apparaissent' : '<b>ZQSD</b> marcher · <b>Maj</b> courir · <b>Espace</b> sauter · <b>C</b> s\'accroupir · <b>H</b> gestes · <b>clique</b> puis souris pour regarder · <b>V</b> vue 1re personne · <b>E</b> entrer · <b>F</b> véhicule · <b>G</b> garage · <b>I</b> sac · <b>T</b> parler · <b>Échap</b> libère la souris'}</div>
-      <div class="wk-joy" id="wk-joy"><i></i></div><button class="wk-run" data-wk="run">🏃</button><button class="wk-jump" data-wk="jump">🦘</button><button class="wk-crouch" data-wk="crouch">🧎</button><button class="wk-fire" data-wk="fire" hidden>🔫</button><button class="wk-ads" data-wk="ads" hidden>🔭</button><div id="wk-scope" hidden><div class="sc-ret"><i></i></div><b class="sc-dist"></b><small class="sc-br"></small></div>
+      <div class="wk-joy" id="wk-joy"><i></i></div><button class="wk-run" data-wk="run">🏃</button><button class="wk-jump" data-wk="jump">🦘</button><button class="wk-crouch" data-wk="crouch">🧎</button><button class="wk-fire" data-wk="fire" hidden>🔫</button><button class="wk-ads" data-wk="ads" hidden>🔭</button><button class="wk-breath" data-wk="breath" hidden>🫁</button><div id="wk-scope" hidden><div class="sc-ret"><i></i></div><b class="sc-dist"></b><small class="sc-br"></small></div>
     </div>`;
   };
   function avatarOpt() {
@@ -143,7 +143,7 @@
     const sp = $('#wk-speed'); if (sp) { sp.hidden = k.mode !== 'drive'; if (k.mode === 'drive') sp.querySelector('b').textContent = Math.round(k.kmh); }
     const cr = $('#wk-cross'); if (cr) cr.hidden = !(k.fp || k.mode === 'tir');
     const dc = $('#wk-deco'); if (dc) { const h = v.house && v.house(); dc.hidden = !(h && h.me && !h.apt); }
-    const zf = v.zoneInfo && v.zoneInfo(), fire = document.querySelector('.wk-fire'); if (fire) fire.hidden = !(k.mode === 'tir' || (zf && zf.fire)); const ab = document.querySelector('.wk-ads'); if (ab) ab.hidden = !(zf && zf.ads);
+    const zf = v.zoneInfo && v.zoneInfo(), fire = document.querySelector('.wk-fire'); if (fire) fire.hidden = !(k.mode === 'tir' || (zf && zf.fire)); const ab = document.querySelector('.wk-ads'); if (ab) ab.hidden = !(zf && zf.ads); const bb = document.querySelector('.wk-breath'); if (bb) { const sc2 = v.huntScope && v.huntScope(); bb.hidden = !(sc2 && sc2.k > .5); }
     const gm = $('#wk-game'); if (gm) { gm.hidden = !(k.mode === 'ride' || k.mode === 'tir' || k.lock); if (k.mode === 'ride') gm.innerHTML = k.rideKind === 'manege' ? `🎠 Manège · encore <b>${Math.ceil(k.rideLeft || 0)} s</b>` : `🎡 Grande roue · encore <b>${Math.ceil(k.rideLeft || 0)} s</b> · regarde la ville !`; }
     const ri = v.raceInfo && v.raceInfo(), bi = v.bumpInfo && v.bumpInfo();
     if (gm && ri) { gm.hidden = false; gm.innerHTML = ri.countdown ? `<span class="wk-big">${ri.countdown}</span>` : `🏁 Tour <b>${ri.lap}/${ri.laps}</b> · ${ri.pos}<sup>${ri.pos === 1 ? 'er' : 'e'}</sup>/${ri.count} · ⏱️ ${ri.time.toFixed(1)} s${ri.best ? ` · meilleur ${ri.best.toFixed(2)} s` : ''}`; }
@@ -188,6 +188,10 @@
       flight(to === 'home' ? 'Retour à Trad City…' : `${jet ? 'Décollage en jet privé' : 'Embarquement'} · ${z[2]}…`, () => { if (to === 'home') v.leaveZone(); else v.travel(to); });
     };
   }
+  // téléphone : bouton « souffle » maintenu = Maj du clavier (retenir son souffle)
+  const breath = on2 => { const v = V(); if (v && v.walkState) { if (on2) v.walkState.keys.ShiftLeft = true; else delete v.walkState.keys.ShiftLeft; } const b = document.querySelector('.wk-breath'); if (b) b.classList.toggle('on', on2); };
+  document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.wk-breath')) { e.preventDefault(); breath(true); } });
+  ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => breath(false)));
   // lunette : réticule qui oscille (respiration), distance, souffle retenu (Maj)
   (function scopeLoop() {
     const v = V(), el = document.getElementById('wk-scope');

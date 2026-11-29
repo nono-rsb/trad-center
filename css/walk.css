@@ -117,3 +117,7 @@ body.wk-on { overflow: hidden; }
 #wk-scope .sc-br { position: absolute; left: 50%; bottom: 4.5vh; transform: translateX(-50%); color: #cfd6df; font-size: .8rem; text-shadow: 0 1px 4px #000; }
 .wk-ads { display: none; }
 @media (pointer: coarse) { .wk-ads { display: grid; place-items: center; position: absolute; right: 22px; bottom: calc(210px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: rgba(20,12,35,.6); font-size: 26px; pointer-events: auto; } .wk-ads[hidden] { display: none; } }
+
+.wk-breath { display: none; }
+.wk-fire, .wk-ads, .wk-breath { z-index: 40; }
+@media (pointer: coarse) { .wk-breath { display: grid; place-items: center; position: absolute; right: 100px; bottom: calc(210px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: rgba(20,12,35,.6); font-size: 26px; pointer-events: auto; touch-action: none; } .wk-breath[hidden] { display: none; } .wk-breath.on { background: linear-gradient(135deg, #7cc4ff, #3a86ff); } }
