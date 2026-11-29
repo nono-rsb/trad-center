@@ -91,8 +91,8 @@
   function help() {
     TC.modal(`<div class="center"><img src="icons/icon-192.png" class="install-icon" alt=""><h2>Bienvenue sur Trad Center</h2></div>
       <div class="modal-body help steps">
-        <div class="step"><span>1</span><div><b>Tu commences avec 10 €</b><small>Les prix sont les vrais : Bitcoin, Tesla, CAC 40…</small></div></div>
-        <div class="step"><span>2</span><div><b>Achète quand ça va monter</b><small>Choisis un actif dans Marchés, touche Acheter. Revends quand tu as gagné.</small></div></div>
+        <div class="step"><span>1</span><div><b>Tu commences avec 10 €</b><small>Gagne de l'argent avec un métier, ton entreprise et tes loyers.</small></div></div>
+        <div class="step"><span>2</span><div><b>Travaille et prends soin de toi</b><small>Portefeuille › Ma vie : prends un service, mange, dors, adopte un animal.</small></div></div>
         <div class="step"><span>3</span><div><b>Offre-toi des voitures et des maisons</b><small>Dans la Boutique : de la trottinette à la Bugatti. Les maisons rapportent un loyer.</small></div></div>
         <div class="step"><span>🎁</span><div><b>+${G.BONUS} € chaque jour, +20 € par ami invité</b><small>Bouton 🎁 en haut, et ton lien d'invitation dans Amis.</small></div></div>
       </div><div class="modal-actions"><button class="btn btn-gold btn-xl" data-close>C'est parti 🚀</button></div>`, { cls: 'wide', onClose: () => { if (!S().seenIntro) { S().seenIntro = true; G.save(); } } });
