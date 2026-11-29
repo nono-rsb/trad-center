@@ -1,11 +1,53 @@
 {
-  "id": "pause-maj-2026-11-28",
-  "emoji": "🛠️",
-  "title": "Mise à jour en cours",
-  "silent": true,
-  "tab": "markets",
+  "id": "reouverture-2026-11-29",
+  "emoji": "🎉",
+  "title": "Trad Center est de retour !",
+  "tab": "portfolio",
   "push": {
-    "title": "🛠️ Trad Center est en pause",
-    "body": "Grosse mise à jour en cours : graphismes améliorés et jeu plus rapide. Tes données sont sauvegardées, reviens bientôt !"
-  }
+    "title": "🎉 Trad Center est de retour !",
+    "body": "Énorme mise à jour : voyages (ski, jet ski, chasse), animal de compagnie, métiers, graphismes… Viens vite voir !"
+  },
+  "items": [
+    {
+      "icon": "✈️",
+      "title": "Voyages",
+      "text": "Alpes (ski, télésiège), Riviera (jet ski, yachts) et domaine de chasse : appuie sur ✈️ Voyager (touche J)."
+    },
+    {
+      "icon": "🔫",
+      "title": "Chasse avec lunette",
+      "text": "Fusil à verrou, clic droit pour viser, souffle retenu avec Maj. Permis de chasse au pavillon."
+    },
+    {
+      "icon": "🐾",
+      "title": "Animal de compagnie",
+      "text": "Chien, chat, lapin ou perroquet qui te suit partout. Dans Ma vie › Animal."
+    },
+    {
+      "icon": "🧍",
+      "title": "Ma vie",
+      "text": "Besoins du personnage, 8 métiers, grades et salaires automatiques."
+    },
+    {
+      "icon": "🏛️",
+      "title": "De vrais bâtiments",
+      "text": "Chalets, hôtels, église, villas : tout a été refait, sur des cartes bien plus grandes."
+    },
+    {
+      "icon": "🕺",
+      "title": "Personnage plus vivant",
+      "text": "Mouvements fluides, saut, accroupi et 7 gestes visibles par tes amis."
+    },
+    {
+      "icon": "📈",
+      "title": "Le trading est retiré",
+      "text": "Tes placements ont été convertis en cash, ton patrimoine ne change pas."
+    },
+    {
+      "icon": "🖥️",
+      "title": "Appli ordinateur",
+      "text": "Windows, Mac et Linux : télécharge-la depuis les Paramètres."
+    }
+  ],
+  "button": "C'est parti 🚀"
 }

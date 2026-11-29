@@ -967,3 +967,19 @@ html.paused body { overflow: hidden; }
 @keyframes pausedot { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1.2); } }
 
 .pet-in { width: 100%; padding: 10px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: inherit; font-size: 1rem; }
+
+/* Écran de mise à jour */
+#splash { position: fixed; inset: 0; z-index: 99998; display: grid; place-items: center; padding: 20px; background: radial-gradient(120% 90% at 50% 0%, #2a2440 0%, #1a1625 60%, #0f0c18 100%); transition: opacity .55s; }
+#splash.out { opacity: 0; pointer-events: none; }
+html.splashing body { overflow: hidden; }
+.sp-card { width: min(92vw, 420px); text-align: center; padding: 30px 24px; border-radius: 28px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 20px 60px rgba(0,0,0,.45); color: #fff; }
+.sp-logo { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 10px; animation: sppulse 1.8s ease-in-out infinite; }
+#splash.done .sp-logo { animation: none; }
+.sp-card h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.sp-tip { min-height: 1.4em; margin: 0 0 16px; opacity: .85; font-size: .95rem; }
+.sp-bar { height: 12px; border-radius: 8px; background: rgba(255,255,255,.14); overflow: hidden; }
+.sp-bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, #ffb454, #ffd88a); transition: width .3s; }
+#splash.done .sp-bar i { background: linear-gradient(90deg, #4ad991, #9be8c0); }
+.sp-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: .85rem; opacity: .85; }
+.sp-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes sppulse { 50% { transform: scale(1.06); } }
