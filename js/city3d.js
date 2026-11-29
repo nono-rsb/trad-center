@@ -158,13 +158,27 @@
       g.add(box(1.1, 2, .1, col(0x3b2412), 0, 0, 2.3)); g.add(box(.9, .9, .1, col(0xffe08a, { emissive: night ? 0xffb347 : 0, emissiveIntensity: .8 }), 1.6, 1.4, 2.3));
       return 6.2;
     },
-    function house(g, r) { // 2 : maison avec toit rouge et jardin
-      const wall = col([0xf3efe6, 0xf6e2c0, 0xdde8f0][r() * 3 | 0]);
-      g.add(box(7, 4.2, 6, wall)); g.add(gable(7.8, 3, 6.6, col([0xc0392b, 0x8e3b2f, 0x34495e][r() * 3 | 0]), 0, 4.2, 0));
-      g.add(box(1.3, 2.4, .12, col(0x6d3f22), 0, 0, 3.02));
-      [-2.3, 2.3].forEach(x => g.add(box(1.3, 1.2, .12, col(0x9fd0ff, { emissive: night ? 0xffc867 : 0, emissiveIntensity: .7 }), x, 1.8, 3.02)));
-      g.add(box(1, 2.2, 1, col(0x8a8f96), 2.2, 5.2, -1.2));
-      hedge(g, 9.5);
+    function house(g, r) { // 2 : maison de famille réaliste : soubassement en pierre, clins de bois, toit en tuiles, volets, porche, garage, allée
+      const Mt = zoneMats(), sc = ['#e9e1d0', '#d8c9a8', '#c9d6df', '#e6d3c3'][r() * 4 | 0], rc = ['#8a3a2c', '#5a4a44', '#3a4352'][r() * 3 | 0], shut = [Mt.sG, Mt.sR, col(0x2f4a7a)][r() * 3 | 0], w = 8, d = 6.2, wood = woodTex(sc, false);
+      g.add(texBox(w + .3, .7, d + .3, stoneTex(), .5, 0, 0, 0));
+      g.add(texBox(w, 3.0, d, wood, .4, 0, .7, 0));
+      g.add(texBox(w * .72, 2.7, d, wood, .4, -w * .14, 3.7, 0));
+      g.add(box(w + .3, .18, d + .3, col(0xf4f1ea), 0, 3.62, 0));
+      g.add(matRoof(gable(w * .72 + 1.8, 2.6, d + 1.5, Mt.dark, -w * .14, 6.4, 0), tileTex(rc), w * .72, d));
+      g.add(box(w * .72 + 1.9, .16, .14, col(0xf4f1ea), -w * .14, 6.35, d / 2 + .75));
+      g.add(box(.9, 2.4, .9, col(0x8a8f96), 1.4, 6.8, -1.2)); g.add(box(1.1, .2, 1.1, col(0x555a60), 1.4, 9.1, -1.2));
+      [[-2.7, 1.8], [2.7, 1.8]].forEach(a => windowPro(g, Mt, a[0], a[1], d / 2, 1.15, 1.35, 1, shut, true));
+      [[-2.6, 4.9], [-.2, 4.9]].forEach(a => windowPro(g, Mt, a[0], a[1], d / 2, 1.1, 1.25, 1, shut, false));
+      windowPro(g, Mt, w / 2, 1.8, 0, 1.0, 1.2, 1, shut, false);
+      g.add(box(1.3, 2.3, .12, col(0x5a3418), 0, .7, d / 2 + .06)); g.add(box(.5, .9, .05, Mt.glass, 0, 1.5, d / 2 + .13)); g.add(box(.09, .09, .09, col(0xd8b04a), .45, 1.7, d / 2 + .16));
+      g.add(box(2.6, .22, 1.6, col(0xcfc7b6), 0, 0, d / 2 + 1.0)); [-1.1, 1.1].forEach(x => g.add(cyl(.09, .09, 2.5, Mt.frame, x, .22, d / 2 + 1.6, 8)));
+      g.add(gable(3.2, .9, 1.9, col(rc.replace('#', '0x') * 1 || 0x8a3a2c), 0, 2.9, d / 2 + 1.0));
+      // garage accolé
+      g.add(texBox(3.4, 2.8, d - .6, wood, .4, w / 2 + 1.7, 0, -.3)); g.add(gable(4.2, 1.5, d + .2, col(0x6b6f76), w / 2 + 1.7, 2.8, -.3));
+      g.add(box(2.7, 2.15, .1, col(0xeeeeee), w / 2 + 1.7, 0, d / 2 - .55)); for (let i = 1; i < 5; i++) g.add(box(2.7, .03, .12, col(0x9a9fa6), w / 2 + 1.7, i * .43, d / 2 - .52));
+      g.add(box(3.2, .05, 8, col(0x8a8d92), w / 2 + 1.7, 0, d / 2 + 3.8)); g.add(box(1.2, .05, 5, col(0xcfc7b6), 0, 0, d / 2 + 4.3));
+      g.add(box(.08, 1.2, .08, col(0x333a44), -2.2, 0, d / 2 + 6)); g.add(box(.4, .3, .25, col(0x2f6bff), -2.2, 1.2, d / 2 + 6));
+      tree(g, -5.2, 3.2, .7); hedge(g, 9.5);
       return 8.5;
     },
     function villa(g, r) { // 3 : villa moderne + piscine + palmiers
@@ -281,6 +295,9 @@
       if (hs === 'chignon') { const bun = new T.Mesh(new T.SphereGeometry(.05, 10, 8), mHair); bun.position.set(0, .12, -.06); head.add(bun); }
       if (hs === 'pics' || hs === 'crete') for (let i = 0; i < 5; i++) { const sp = new T.Mesh(new T.ConeGeometry(.03, .08, 6), mHair); sp.position.set(hs === 'crete' ? 0 : (i - 2) * .04, .13, (i - 2) * .025); head.add(sp); }
     }
+    // détails réalistes : ceinture, col, boutons, montre
+    { const dk = col(0x1c1c20, { roughness: .5 }); hips.add(box(.34, .035, .22, dk, 0, .02, 0)); hips.add(box(.045, .04, .02, col(0xc9a14a, { metalness: .9, roughness: .3 }), 0, .02, .116));
+      if (!suit) { [-1, 1].forEach(sd => { const cl = box(.07, .035, .05, mShirt, sd * .04, .5, .1); cl.rotation.z = -sd * .4; spine.add(cl); }); for (let bi = 0; bi < 3; bi++) spine.add(mesh(new T.SphereGeometry(.007, 6, 5), col(0xf2f2f2), 0, .38 - bi * .1, .118, false)); } }
     const J = { hips, spine, head };
     [-1, 1].forEach(s => {
       const sh = new T.Group(); sh.position.set(s * .225, .43, 0); spine.add(sh);
@@ -289,6 +306,7 @@
       const fa = cap(.045, .18, suit ? mShirt : mSkin); fa.position.y = -.12; el.add(fa);
       const hand = new T.Group(); hand.position.y = -.25; el.add(hand);
       const palm = new T.Mesh(new T.BoxGeometry(.07, .08, .03), mSkin); palm.position.y = -.03; hand.add(palm);
+      if (s < 0) { const wt = mesh(new T.CylinderGeometry(.045, .045, .022, 12), col(0x2b2f36, { metalness: .8, roughness: .3 }), 0, .02, 0, false); hand.add(wt); }
       for (let fi = 0; fi < 4; fi++) { const fg = cap(.01, .045, mSkin); fg.position.set(-.026 + fi * .0175, -.095, .002); hand.add(fg); }
       const thb = cap(.012, .035, mSkin); thb.position.set(-s * .04, -.045, .02); thb.rotation.z = s * .6; hand.add(thb);
       const hip = new T.Group(); hip.position.set(s * .095, -.06, 0); hips.add(hip);
@@ -2093,7 +2111,7 @@
     hemi.intensity = nt ? .3 : .55; hemi.color.set(nt ? 0x5566aa : 0xe6f0ff); hemi.groundColor.set(Z.id === 'alpes' ? 0xd5dcea : 0xdccaa0);
     sun.intensity = nt ? .3 : 1.1; sun.color.set(nt ? 0x8899ff : 0xfff1d6); sun.position.set(60, 90, 40);
   }
-  V.zoneId = () => zone && zone.id; V._zone = () => zone;
+  V.zoneId = () => zone && zone.id; V._zone = () => zone; V._build = BUILD;
   V.zoneInfo = () => zone ? zone.info() : null;
   V.travel = function (id) {
     if (!V.ready || !world || !Wk.on || inside || houseInfo || Wk.mode !== 'walk' || !avatarW) return false;
