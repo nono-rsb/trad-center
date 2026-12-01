@@ -239,7 +239,7 @@
   }
   A.open = async function () {
     if (!A.isAdmin()) return;
-    const md = TC.modal(`<h2>🛡️ Mode créateur</h2><div class="adm"><div class="adm-bar"><input id="adm-q" placeholder="Rechercher un joueur…" value="${esc(filter)}"><button class="btn btn-sm" id="adm-reload">↻</button><button class="btn btn-sm" data-qadmin>❓ Questions</button></div><div id="adm-list" class="adm-list"><div class="empty">Chargement…</div></div></div>`, { cls: 'wide' });
+    const md = TC.modal(`<h2>🛡️ Mode créateur</h2><div class="adm"><div class="adm-bar"><input id="adm-q" placeholder="Rechercher un joueur…" value="${esc(filter)}"><button class="btn btn-sm" id="adm-reload">↻</button><button class="btn btn-sm" data-qadmin>❓ Questions</button><button class="btn btn-sm" data-poll>📊 Sondage</button></div><div id="adm-list" class="adm-list"><div class="empty">Chargement…</div></div></div>`, { cls: 'wide' });
     // Chargement rapide : la liste du dernier passage s'affiche tout de suite, puis les lectures partent EN PARALLÈLE (avant : une dizaine d'allers-retours l'un après l'autre)
     const load = async () => {
       const c = A._cache; if (c) { users = c.users; mod = c.mod; modDone = c.modDone; decided = c.decided; render(); }
