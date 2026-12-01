@@ -449,7 +449,8 @@ async function main() {
       const devOwners = {};
       for (const u of live) {
         const nw = +u.nw || 0;
-        const gifted = st.cgift && Date.now() - (st.cgift[u.uid] || 0) < 7 * 86400000; // a reçu un don du créateur cette semaine
+        const gifted = (st.cgift && Date.now() - (st.cgift[u.uid] || 0) < 7 * 86400000) // a reçu un don du créateur cette semaine
+          || !!(u.recv && Date.now() - (u.recv.t || 0) < 3 * 86400000); // ou un envoi d'un ami ces 3 derniers jours : sa fortune peut grimper légitimement
         // 1. fortune qui explose sans raison apparente (x10 en moins de 2 h, au-delà de 20 000 €)
         const h = (H[u.uid] || []).filter(x => now - x[0] < 2 * 3600000); h.push([now, nw]); H[u.uid] = h.slice(-30);
         const low = Math.min(...h.map(x => x[1]));
@@ -498,10 +499,13 @@ async function main() {
       try {
         const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'mod-clear.json'), 'utf8'));
         if (c && c.id && c.all && st.mod.clearId !== c.id && md.modClearId !== c.id) { // mémorisé aussi dans le profil du robot : une perte du cache ne rejoue pas la levée
-          const names = Object.values(blocks).map(b => b.pseudo).filter(Boolean);
-          Object.keys(blocks).forEach(k => delete blocks[k]);
-          all.forEach(r => { if (!r.acted) { r.acted = now; r.action = 'Annulé par le créateur'; } });
-          st.mod.strikes = {}; st.mod.clearId = c.id; clearedId = c.id; changed = true;
+          // "types" (facultatif) : ne lever que ces sanctions, ex. ["fortune"] ; sans "types", tout est levé
+          const only = Array.isArray(c.types) && c.types.length ? new Set(c.types) : null, hit = k => !only || only.has(k);
+          const names = Object.values(blocks).filter(b => hit(b.kind)).map(b => b.pseudo).filter(Boolean);
+          Object.keys(blocks).forEach(k => { if (hit(blocks[k].kind)) { delete blocks[k]; delete st.mod.strikes[k]; } });
+          all.forEach(r => { if (!r.acted && hit(r.type)) { r.acted = now; r.action = 'Annulé par le créateur'; } });
+          if (!only) st.mod.strikes = {};
+          st.mod.clearId = c.id; clearedId = c.id; changed = true;
           log('sanctions levées pour tous :', names.length, names.length ? '(' + names.join(', ') + ')' : '');
         }
       } catch (e) { }

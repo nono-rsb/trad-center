@@ -416,7 +416,7 @@
         tx.update(ref, { claimed: true, claimedAt: Date.now() });
         return s.data();
       });
-      if (data) { G.receive(data); emit('received', data); N.flush(); if (TC.haptic) TC.haptic([60, 40, 60, 40, 140]); } // argent reçu : vibration
+      if (data) { G.receive(data); try { const now = Date.now(), r0 = N._recv && now - N._recv.t < 3 * 86400000 ? N._recv.eur : 0; N._recv = { t: now, eur: Math.round(r0 + (+data.eur || 0)) }; db.collection('users').doc(N.user.uid).update({ recv: N._recv }).catch(() => { }); } catch (e) { } emit('received', data); N.flush(); if (TC.haptic) TC.haptic([60, 40, 60, 40, 140]); } // argent reçu : vibration
     } catch (e) { console.warn('claim', e); }
     claiming.delete(ref.id);
   }
