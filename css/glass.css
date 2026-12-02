@@ -991,3 +991,8 @@ html.splashing body { overflow: hidden; }
 .poll-opts small { opacity: .75; font-weight: 400; }
 .poll-row { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 8px; align-items: center; margin: 8px 0; }
 .poll-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; } .poll-bar i { display: block; height: 100%; background: linear-gradient(90deg, #7cc4ff, #3a86ff); }
+
+#poll-ov { position: fixed; inset: 0; z-index: 99995; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(10,8,20,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: pollin .35s ease-out; }
+.poll-card { width: min(94vw, 440px); text-align: center; padding: 22px 18px; border-radius: 26px; background: rgba(40,34,62,.92); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 24px 70px rgba(0,0,0,.55); color: #fff; }
+.poll-card h2 { margin: 4px 0 6px; } .poll-card p { margin: 0 0 6px; }
+@keyframes pollin { from { opacity: 0; transform: scale(.96); } }
