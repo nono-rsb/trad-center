@@ -43,12 +43,17 @@
   };
   document.addEventListener('click', e => { if (e.target.closest('[data-poll]')) P.results(); });
   // propose le sondage une fois : compte connecté, rien d'autre d'ouvert, jamais pendant la pause
-  let tries = 0;
+  // (pas de limite de temps : on réessaie tant que le jeu est ouvert, dès qu'aucune autre fenêtre ne gêne)
+  let shown = false;
   const iv = setInterval(() => {
-    if (++tries > 120) return clearInterval(iv);
+    if (shown) return clearInterval(iv);
     const n = N(); if (!n || !n.user || !n.profile) return;
-    if (answered() || (TC.Pause && TC.Pause.on) || document.getElementById('splash')) return;
+    if (answered()) return clearInterval(iv);
+    if ((TC.Pause && TC.Pause.on) || document.getElementById('splash') || document.hidden) return;
     if (document.querySelector('#modal.open') || document.body.classList.contains('wk-on')) return;
-    clearInterval(iv); setTimeout(() => { if (!answered() && !document.querySelector('#modal.open')) P.open(); }, 4000);
-  }, 5000);
+    shown = true; clearInterval(iv); setTimeout(() => { if (!answered() && !document.querySelector('#modal.open')) P.open(); else { shown = false; } }, 2500);
+  }, 6000);
+  // bouton dans les Paramètres : répondre (ou changer sa réponse) à tout moment
+  P.settingsHtml = () => `<h4>📊 Sondage</h4><p class="hint">Tu joues sur quoi ? <button class="btn btn-sm btn-gold" data-pollopen>${answered() ? 'Changer ma réponse' : 'Répondre'}</button></p>`;
+  document.addEventListener('click', e => { if (e.target.closest('[data-pollopen]')) { const m = document.querySelector('#modal'); if (m) { m.classList.remove('open'); } P.open(); } });
 })();
