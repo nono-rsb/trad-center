@@ -392,6 +392,20 @@ async function main() {
       }
     } catch (e) { }
 
+    // Relance ciblée (fichier poll-remind.json) : seulement les joueurs qui n'ont pas encore répondu au sondage, une seule fois par id
+    try {
+      const rm = JSON.parse(fs.readFileSync(path.join(ROOT, 'poll-remind.json'), 'utf8'));
+      if (rm && rm.id && rm.title) {
+        const done = new Set(users.filter(u => u.poll1).map(u => u.uid)); let n = 0;
+        for (const s of subs.filter(s => !s.dead && !done.has(s.uid))) {
+          const k = 'pr:' + rm.id + ':' + s.sub.endpoint.slice(-40);
+          if (st.ann[k]) continue; st.ann[k] = Date.now(); n++;
+          await push(s, { title: rm.title, body: rm.body, tag: 'poll', url: './' });
+        }
+        if (n) log('relance du sondage :', n, 'appareil(s)');
+      }
+    } catch (e) { }
+
     // ❓ Questions des joueurs : le créateur est prévenu des nouvelles, le joueur des réponses (créateur ou Claude)
     try {
       st.qa = st.qa || {}; let ans = {};
