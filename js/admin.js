@@ -27,7 +27,7 @@
       if (!A.botUid) { const n = await db.collection('usernames').doc('tradcenter_bot').get(); A.botUid = n.exists ? n.data().uid : null; }
       if (!A.botUid) return;
       const p = await db.collection('users').doc(A.botUid).get();
-      if (p.exists) { const first = !A.bot; A.bot = N.prof(A.botUid, p.data()); A.botBlocks = A.bot.modBlocks || {}; if (first && TC.Social && TC.UI && TC.UI.tab === 'social') TC.Social.render(); }
+      if (p.exists) { const first = !A.bot; A.bot = N.prof(A.botUid, p.data()); A.botBlocks = {}; /* modérateur automatique désactivé : aucun blocage du robot n'est appliqué */ if (first && TC.Social && TC.UI && TC.UI.tab === 'social') TC.Social.render(); }
       // compte de Claude (assistant IA du créateur) : son uid est publié par Sentinelle, donc impossible à imiter
       if (A.bot && A.bot.claudeUid) {
         TC.CLAUDE_UID = A.bot.claudeUid;
@@ -36,7 +36,8 @@
       }
     } catch (e) { }
   };
-  A.botBlocked = uid => { const b = uid && A.botBlocks[uid]; return b && (!b.until || b.until > Date.now()) ? b : null; };
+  A.botBlocked = uid => { return null; };
+  const _botBlockedOld = uid => { const b = uid && A.botBlocks[uid]; return b && (!b.until || b.until > Date.now()) ? b : null; };
   // blocage « jusqu'au changement de pseudo » : levé dès que le joueur ne porte plus le pseudo refusé
   A.renamedAway = function (uid, b) {
     if (!b || b.need !== 'pseudo') return false;
