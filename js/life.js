@@ -150,7 +150,7 @@
     const brut = r2(L.pay(j.id) * m * (L.petHappy() ? 1.05 : 1)), net = r2(brut * (1 - L.CHARGES));
     l.hrs[j.id] = r2((l.hrs[j.id] || 0) + j.min / 60);
     S().cash += net; dlog(net, `${j.e} Salaire ${j.n} (brut ${fmt.eur(brut)})`);
-    if (TC.Progress) TC.Progress.xp(Math.max(3, Math.round(j.min / 3)));
+    if (TC.Progress) { const ev3 = TC.Progress.event && TC.Progress.event(); TC.Progress.xp(Math.max(3, Math.round(j.min / 3)) * (ev3 && ev3.k === 'btc' ? 3 : 1)); }
     TC.sound && TC.sound('cash');
     TC.toast(`${j.e} Service terminé : <b>+${fmt.eur(net)}</b> net <small>(brut ${fmt.eur(brut)}, cotisations ${Math.round(L.CHARGES * 100)} %)</small>`, 'ok', 7000);
     const g = L.grade(j.id); if (g.h && l.hrs[j.id] - j.min / 60 < g.h) TC.toast(`🎖️ Promotion : <b>${g.n}</b> (salaire ×${g.k})`, 'ach', 6000);

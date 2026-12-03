@@ -20,13 +20,13 @@
     { id: 'c80',  p: 15,   rar: 'common',    icon: '💶', label: '80 €',          cash: 80 },
     { id: 'c120', p: 11,   rar: 'rare',      icon: '💶', label: '120 €',         cash: 120 },
     { id: 'c200', p: 7,    rar: 'rare',      icon: '💰', label: '200 €',         cash: 200 },
-    { id: 'btc',  p: 4,    rar: 'rare',      icon: '₿',  label: '50 € de Bitcoin', btc: 50 },
+    { id: 'gold', p: 4,    rar: 'rare',      icon: '🪙', label: '50 € en lingots d\'or', cash: 50 },
     { id: 'c500', p: 2,    rar: 'epic',      icon: '💎', label: '500 €',         cash: 500 },
     { id: 'c1k',  p: 0.7,  rar: 'legendary', icon: '👑', label: '1 000 €',       cash: 1000 },
     { id: 'vespa',p: 0.25, rar: 'legendary', icon: '🛵', label: 'Vespa Primavera', item: 'vespa' },
     { id: 'jack', p: 0.05, rar: 'mythic',    icon: '🎰', label: 'JACKPOT 10 000 €', cash: 10000 },
   ];
-  CH.ev = () => CH.LOOT.reduce((t, l) => t + l.p / 100 * (l.cash || l.btc || (l.item ? TC.shopById[l.item].price : 0)), 0);
+  CH.ev = () => CH.LOOT.reduce((t, l) => t + l.p / 100 * (l.cash || (l.item ? TC.shopById[l.item].price : 0)), 0);
 
   function roll() {
     let r = Math.random() * 100;
@@ -43,7 +43,7 @@
       <div class="chest-hero panel">
         <div class="chest-box ${can ? 'ready' : ''}">🧰</div>
         <div class="chest-info"><h2>Coffre Trad Center</h2>
-          <p>Ouvre le coffre, la roulette défile… et tu gagnes l'objet sur lequel elle s'arrête : de 20 € jusqu'au <b>jackpot de 10 000 €</b>, du Bitcoin ou même une Vespa.</p>
+          <p>Ouvre le coffre, la roulette défile… et tu gagnes l'objet sur lequel elle s'arrête : de 20 € jusqu'au <b>jackpot de 10 000 €</b>, d'un lingot d'or ou même une Vespa.</p>
           <button class="btn btn-gold btn-xl" id="chest-open" ${can ? '' : 'disabled'}>Ouvrir pour ${fmt.eur(CH.PRICE)}</button>
           <small>${can ? 'Cash disponible : ' + fmt.eur(cash) : 'Il te faut ' + fmt.eur(CH.PRICE) + ' de cash'}${st.opened ? ` · ${st.opened} coffre(s) ouvert(s), ${fmt.eur(st.won)} gagnés` : ''}</small>
         </div>
@@ -103,11 +103,7 @@
     if (node) node.classList.add('win');
     let value = 0;
     if (win.cash) { S().cash += win.cash; value = win.cash; }
-    else if (win.btc) {
-      const p = TC.Data.eur('BTC');
-      if (p) { const h = S().holdings.BTC || { qty: 0, cost: 0 }; h.qty += win.btc / p; h.cost += win.btc; S().holdings.BTC = h; } else S().cash += win.btc;
-      value = win.btc;
-    } else if (win.item) { const it = TC.shopById[win.item]; S().owned.push({ uid: S().nextId++, item: it.id, price: it.price, t: Date.now() }); value = it.price; }
+    else if (win.item) { const it = TC.shopById[win.item]; S().owned.push({ uid: S().nextId++, item: it.id, price: it.price, t: Date.now() }); value = it.price; }
     const st = S().chests || (S().chests = { opened: 0, won: 0 }); st.opened++; st.won += value;
     if (['legendary', 'mythic'].includes(win.rar)) S().luckyChest = true;
     S().log.unshift({ t: Date.now(), kind: 'bonus', eur: value, asset: 'Coffre : ' + win.label, pnl: value - CH.PRICE });
@@ -119,7 +115,7 @@
       spinning = false;
       TC.modal(`<div class="center"><div class="chest-win" style="--rc:${RAR[win.rar].color}"><span>${win.icon}</span></div>
         <small class="rar" style="color:${RAR[win.rar].color}">${RAR[win.rar].label.toUpperCase()}</small><h2>${esc(win.label)}</h2>
-        <p>${win.item ? 'Elle t\'attend dans ta Collection 🛵' : win.btc ? 'Ajouté à ton portefeuille, il suivra le vrai cours du Bitcoin.' : value >= CH.PRICE ? 'Bien joué, tu es gagnant !' : 'Pas de chance cette fois… retente ta chance !'}</p>
+        <p>${win.item ? 'Elle t\'attend dans ta Collection 🛵' : value >= CH.PRICE ? 'Bien joué, tu es gagnant !' : 'Pas de chance cette fois… retente ta chance !'}</p>
         <div class="modal-actions"><button class="btn btn-ghost" data-close>OK</button><button class="btn btn-gold" id="chest-again" ${S().cash >= CH.PRICE ? '' : 'disabled'}>Rouvrir (${fmt.eur(CH.PRICE)})</button></div></div>`, { onClose: () => { if (TC.App) TC.App.after(); if (TC.UI.tab === 'shop' && TC.UI.shopType === 'chest') TC.UI.shop('chest'); } });
       const again = $('#chest-again'); if (again) again.onclick = () => { $('#modal').click(); setTimeout(() => CH.open($('#tab-shop')), 60); };
     }, 700);

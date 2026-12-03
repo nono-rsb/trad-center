@@ -57,11 +57,10 @@
     welcome() { if (!once('welcome')) return nope('Code déjà utilisé'); giveCash(10, 'Code : bienvenue'); ok('Bienvenue ! +10 €', true); },
     btc() {
       if (!once('btc')) return nope('Code déjà utilisé');
-      const p = TC.Data.eur('BTC'); if (!p) { delete used().btc; return nope('Prix du Bitcoin indisponible, réessaie'); }
-      const h = S().holdings.BTC || { qty: 0, cost: 0 }; h.qty += 15 / p; h.cost += 15; S().holdings.BTC = h;
+      S().cash += 15;
       if (TC.Weekly) TC.Weekly.flow(15);
-      S().log.unshift({ t: Date.now(), kind: 'bonus', eur: 15, asset: 'Code : roi du Bitcoin' }); G.save(true); if (TC.App) TC.App.after();
-      rainOf(['₿', '🪙']); ok('Roi du Bitcoin : 15 € de BTC offerts', true);
+      S().log.unshift({ t: Date.now(), kind: 'bonus', eur: 15, asset: 'Code : roi des pièces' }); G.save(true); if (TC.App) TC.App.after();
+      rainOf(['🪙', '💰']); ok('Roi des pièces : 15 € offerts', true);
     },
     jackpot() {
       const k = 'jackpot:' + new Date().toISOString().slice(0, 10);

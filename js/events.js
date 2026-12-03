@@ -62,7 +62,7 @@
     let url = location.origin + location.pathname;
     try { if (N && N.user && N.inviteLink) url = N.inviteLink(); } catch (x) { }
     const when = e.s <= now ? 'jusqu\'à ' + hhmm(e.e) : 'ce soir à ' + hhmm(e.s);
-    const text = `${e.emoji || '🎉'} ${e.title} sur Trad Center, ${when} ! Viens jouer avec moi (gratuit, vrais cours de la Bourse et des cryptos) :`;
+    const text = `${e.emoji || '🎉'} ${e.title} sur Trad Center, ${when} ! Viens jouer avec moi (gratuit, simulation de vie et d\'économie) :`;
     try { if (navigator.share) { await navigator.share({ title: 'Trad Center', text, url }); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(text + ' ' + url); if (TC.toast) TC.toast('📋 Invitation copiée : colle-la à tes amis !', 'ok'); }
     catch (x) { if (TC.toast) TC.toast('Partage impossible sur ce navigateur', 'bad'); }
