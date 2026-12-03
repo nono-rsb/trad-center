@@ -309,6 +309,7 @@ async function main() {
     let sent = 0;
     await claudeFriends(); await claudeTransfers();
     const users = await loadUsers();
+    { const T = {}; let n = 0; users.forEach(u => { if (u.poll1) { T[u.poll1] = (T[u.poll1] || 0) + 1; n++; } }); if (verbose) log('SONDAGE plateforme :', n + ' réponse(s) sur ' + users.length + ' joueurs', JSON.stringify(T)); }
     const pseudo = {}; users.forEach(u => { pseudo[u.uid] = u.pseudo; });
     const subs = [];
     users.forEach(u => Object.entries(u.push || {}).forEach(([dev, p]) => { if (p && p.sub && p.sub.endpoint && !st.dead[p.sub.endpoint]) subs.push({ uid: u.uid, dev, ...p }); }));
