@@ -996,3 +996,11 @@ html.splashing body { overflow: hidden; }
 .poll-card { width: min(94vw, 440px); text-align: center; padding: 22px 18px; border-radius: 26px; background: rgba(40,34,62,.92); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 24px 70px rgba(0,0,0,.55); color: #fff; }
 .poll-card h2 { margin: 4px 0 6px; } .poll-card p { margin: 0 0 6px; }
 @keyframes pollin { from { opacity: 0; transform: scale(.96); } }
+
+/* Concours du recruteur */
+.race-prizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.race-prizes .rp { padding: 10px 8px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); text-align: center; display: grid; gap: 2px; }
+.race-prizes .rp1 { background: linear-gradient(135deg, rgba(255,210,63,.28), rgba(255,159,28,.18)); border-color: rgba(255,210,63,.6); }
+.race-prizes b { font-size: .9rem; } .race-prizes span { font-weight: 800; font-size: 1.05rem; } .race-prizes small { opacity: .8; font-size: .72rem; }
+.race-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.race-steps span { padding: 4px 9px; border-radius: 999px; font-size: .78rem; background: rgba(255,255,255,.08); opacity: .8; } .race-steps span.ok { opacity: 1; background: rgba(74,217,145,.22); }

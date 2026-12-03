@@ -478,6 +478,9 @@
    * Un filleul compte s'il a un vrai compte (ni invité, ni double compte, ni mon propre appareil) créé pendant l'événement.
    * Le classement lit le champ public refN ; la preuve se recompte dans le mode créateur à partir des vrais comptes. */
   N.REFEVENT = { goal: 20, start: new Date(2026, 10, 19).getTime(), end: new Date(2027, 0, 1).getTime(), mail: 'contact.nohamh@gmail.com' };
+  // Grand concours du recruteur : récompenses en euros du jeu (et objets), podium vérifié à la fin
+  N.REFPRIZES = [{ eur: 10e9, items: ['jetprive', 'yacht'], title: '👑 Roi du recrutement' }, { eur: 3e9, items: ['yacht'], title: '🥈 Grand recruteur' }, { eur: 1e9, items: [], title: '🥉 Recruteur d\'élite' }];
+  N.REFSTEPS = [[1, 5e6], [3, 25e6], [5, 60e6], [10, 250e6], [20, 1e9]];
   N.refEventOn = () => { const t = Date.now(); return t >= N.REFEVENT.start && t < N.REFEVENT.end; };
   N.inviteLink = () => location.origin + location.pathname + '?ref=' + encodeURIComponent(N.user.uid);
   // Nouveau joueur arrivé par un lien : on note le parrain et on lui envoie une demande d'ami
@@ -516,6 +519,8 @@
       N.referrals = snap.docs.map(d => ({ uid: d.id, pseudo: prof(d.id, d.data()).pseudo, ok: !!d.data().refOk && valid(d.data()), guest: !!d.data().guest, paid: !!paid[d.id], real: valid(d.data()), at: d.data().createdAt || 0, notif: !!d.data().refOk }));
       const E = N.REFEVENT; N.refN = N.referrals.filter(x => x.real && x.at >= E.start && x.at < E.end).length; // filleuls de l'événement
       if (N.profile && N.profile.refN !== N.refN && N.flushSoon) N.flushSoon(); // publie le compteur (classement) sans attendre
+      { const steps = G.state.refSteps || (G.state.refSteps = {}); // paliers du concours : récompense automatique, une seule fois chacun
+        for (const [k, eur] of N.REFSTEPS) { if (N.refN >= k && !steps[k]) { steps[k] = Date.now(); G.state.cash += eur; G.state.log.unshift({ t: Date.now(), kind: 'bonus', eur, asset: '🏆 Concours du recruteur : palier ' + k + ' ami' + (k > 1 ? 's' : '') }); G.save(true); TC.toast(`🏆 Palier ${k} ami${k > 1 ? 's' : ''} atteint : <b>+${TC.fmt.eur(eur)}</b> !`, 'ach', 8000); if (TC.confetti) TC.confetti(120); } } }
       for (const d of snap.docs) {
         if (!d.data().refOk || paid[d.id] || !valid(d.data())) continue;
         paid[d.id] = Date.now();
@@ -533,8 +538,30 @@
     try {
       const snap = await db.collection('users').where('refN', '>', 0).orderBy('refN', 'desc').limit(40).get();
       N.refBoardRows = snap.docs.map(d => prof(d.id, d.data())).filter(u => !u.bot && !u.deleted && u.uid !== TC.ADMIN_UID && u.uid !== TC.CLAUDE_UID && !(TC.Admin && TC.Admin.isBanned(u.uid)));
+      // vérification : on recompte les vrais filleuls des 12 premiers (un compteur public peut être falsifié)
+      const E = N.REFEVENT, top = N.refBoardRows.slice(0, 12);
+      await Promise.all(top.map(async u => {
+        try {
+          const q = await db.collection('users').where('referredBy', '==', u.uid).get(), devs = u.devs || [];
+          u.refV = q.docs.map(d => d.data()).filter(x => !x.guest && !x.bot && !(x.dupOf && x.dupOf.length) && !(x.devs || []).some(v => devs.includes(v)) && (x.createdAt || 0) >= E.start && (x.createdAt || 0) < E.end).length;
+        } catch (e) { u.refV = 0; }
+      }));
+      N.refBoardRows = top.filter(u => u.refV > 0).sort((a, b) => b.refV - a.refV).concat(N.refBoardRows.slice(12).filter(u => !u.refV).map(u => Object.assign(u, { refV: 0 })).slice(0, 0));
     } catch (e) { console.warn('classement parrainage', e); N.refBoardRows = N.refBoardRows || []; }
     N._refLoading = false; emit('change');
+  };
+  // fin du concours : le podium (classement vérifié) réclame son prix, une seule fois
+  N.refRank = () => (N.refBoardRows || []).findIndex(x => x.uid === (N.user && N.user.uid));
+  N.claimRefPrize = function () {
+    const E = N.REFEVENT, i = N.refRank();
+    if (Date.now() < E.end) return { ok: false, msg: 'Le concours n\'est pas terminé (fin le 31 décembre à minuit).' };
+    if (G.state.refPrize) return { ok: false, msg: 'Tu as déjà réclamé ton prix.' };
+    if (i < 0 || i > 2) return { ok: false, msg: 'Tu n\'es pas sur le podium vérifié.' };
+    const P = N.REFPRIZES[i]; G.state.refPrize = { rank: i + 1, at: Date.now() };
+    G.state.cash += P.eur; G.state.log.unshift({ t: Date.now(), kind: 'bonus', eur: P.eur, asset: '🏆 Prix du concours du recruteur (' + (i + 1) + 'er)' });
+    (P.items || []).forEach(id => { const it = TC.shopById[id]; if (it) G.state.owned.push({ uid: G.state.nextId++, item: id, price: it.price, t: Date.now() }); });
+    G.state.refTitle = P.title; G.save(true);
+    return { ok: true, prize: P, rank: i + 1 };
   };
   N.on(t => { if (t === 'linked') { N.checkReferrals(); applyReferral(); } });
   setInterval(() => { if (!document.hidden) N.checkReferrals(); }, 10 * 60000);
