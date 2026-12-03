@@ -432,6 +432,8 @@ async function main() {
       }
     } catch (e) { log('hebdo', e.message); }
 
+    // 🤖 Modérateur automatique (DÉSACTIVÉ par le créateur : plus aucun signalement ni sanction ; les blocages existants sont levés)
+    const MOD_OFF = true;
     // 🤖 Modérateur automatique : repère triche, doubles comptes, propos interdits et demandes abusives.
     // Il ne bloque personne : il fait un rapport au créateur (mode créateur) et le prévient par notification.
     try {
@@ -439,7 +441,7 @@ async function main() {
       const H = st.mod.hist, SEEN = st.mod.seen, now = Date.now(), day = new Date().toISOString().slice(0, 10);
       const reports = [];
       const eu = n => Math.round(n).toLocaleString('fr-FR').replace(/\s/g, ' ') + ' €';
-      const flag = (key, u, kind, detail, type) => { if (SEEN[key]) return; SEEN[key] = now; reports.push({ id: crypto.randomBytes(5).toString('hex'), at: now, uid: u.uid, pseudo: u.pseudo || '?', kind, detail, type }); };
+      const flag = (key, u, kind, detail, type) => { if (MOD_OFF || SEEN[key]) return; SEEN[key] = now; reports.push({ id: crypto.randomBytes(5).toString('hex'), at: now, uid: u.uid, pseudo: u.pseudo || '?', kind, detail, type }); };
       const BAD = /\b(con+(nar+d?e?|ne)?s?|pute?s?|salope?s?|encul[ée]e?s?|ntm|fdp|pd|connasse|batard|bâtard|merde|nique|ta m[eè]re|enfoir[ée]e?s?|tg|ftg|sale (noir|arabe|juif|blanc)|nazi|hitler)\b/i;
       const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0@]/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/\$/g, 's');
       // mots collés (« NiqueTaMere ») : on compare aussi le texte sans espaces ni symboles
@@ -484,14 +486,16 @@ async function main() {
       // signalements : dans la sauvegarde privée du robot (lisible seulement par lui et le créateur) ; sanctions : dans son profil public
       const svRef = doc(db, 'saves', botUid);
       const md = (await getDoc(meRef)).data() || {}, sv = (await getDoc(svRef)).data() || {};
-      const all = (sv.modReports || md.modReports || []).concat(reports).slice(-60);
+      let changed0 = false;
+      const all = MOD_OFF ? [] : (sv.modReports || md.modReports || []).concat(reports).slice(-60);
       const blocks = Object.assign({}, md.modBlocks || {});
+      if (MOD_OFF) Object.keys(blocks).forEach(k => { delete blocks[k]; changed0 = true; });
       let adm = {}, bans = {};
       try { const m = await getDoc(doc(db, 'admin', 'mod')); adm = m.exists() ? m.data() : {}; } catch (e) { }
       try { const b = await getDoc(doc(db, 'admin', 'bans')); bans = (b.exists() && b.data().users) || {}; } catch (e) { }
       const done = adm.done || {}, undo = adm.undo || {}, strikes = st.mod.strikes || (st.mod.strikes = {});
       const byUid = Object.fromEntries(live.map(u => [u.uid, u]));
-      let changed = reports.length > 0; const acted = [];
+      let changed = reports.length > 0 || changed0; const acted = [];
       // Levée générale demandée par le créateur (fichier mod-clear.json : { "id": "...", "all": true }), appliquée une seule fois par id :
       // toutes les sanctions du robot sont levées, les signalements en attente sont classés sans suite et les récidives remises à zéro.
       // Les blocages posés à la main par le créateur (admin/bans) ne sont pas touchés.
