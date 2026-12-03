@@ -72,6 +72,7 @@
   }
 
   /* ---------- Événement Parrainage : 20 amis = une récompense au choix (par e-mail au créateur) ---------- */
+  const big = v => v >= 1e9 ? (v / 1e9) + ' Md€' : v >= 1e6 ? (v / 1e6) + ' M€' : fmt.eur(v);
   const refMine = () => { const E = N.REFEVENT; return (N.referrals || []).filter(x => x.real && x.at >= E.start && x.at < E.end); };
   function raceBlock() {
     const E = N.REFEVENT, now = Date.now();
@@ -82,13 +83,15 @@
     const pos = (N.refBoardRows || []).findIndex(x => x.uid === me);
     const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
     const pend = (N.referrals || []).filter(x => !(x.real && x.at >= E.start && x.at < E.end));
-    return `<div class="panel race"><div class="inv-top"><div class="big-emoji">🏆</div><div><h3>Événement Parrainage : invite ${goal} amis</h3>
-      <p>Envoie ton lien. Chaque ami qui <b>crée son compte</b> compte pour 1. À <b>${goal}</b>, tu <b>choisis ta récompense</b> en envoyant un mail au créateur.${ended ? ' <b>Événement terminé.</b>' : ` Jusqu'au 31 décembre.`}</p></div></div>
+    return `<div class="panel race"><div class="inv-top"><div class="big-emoji">🏆</div><div><h3>🏆 GRAND CONCOURS DU RECRUTEUR</h3>
+      <p>Invite un max de joueurs avec ton lien : chaque ami qui <b>crée son compte</b> compte pour 1.${ended ? ' <b>Concours terminé.</b>' : ' Jusqu\'au <b>31 décembre à minuit</b>.'}</p></div></div>
+      <div class="race-prizes"><div class="rp rp1"><b>🥇 1er</b><span>${big(N.REFPRIZES[0].eur)}</span><small>+ 🛩️ jet privé G700 + 🛥️ yacht + titre 👑</small></div><div class="rp"><b>🥈 2e</b><span>${big(N.REFPRIZES[1].eur)}</span><small>+ 🛥️ yacht</small></div><div class="rp"><b>🥉 3e</b><span>${big(N.REFPRIZES[2].eur)}</span></div></div>
+      <div class="race-steps">${N.REFSTEPS.map(([k, e]) => `<span class="${n >= k ? 'ok' : ''}">${n >= k ? '✅' : '🔒'} ${k} ami${k > 1 ? 's' : ''} : ${big(e)}</span>`).join('')}</div>
       <div class="race-bar"><i style="width:${Math.min(100, n / goal * 100)}%"></i><b>${n} / ${goal}</b></div>
       ${mine.length || pend.length ? `<div class="inv-list">${mine.map(x => `<span class="up">✅ ${esc(x.pseudo || '')}</span>`).join('')}${pend.map(x => `<span class="muted">⏳ ${esc(x.pseudo || '')} ${x.guest ? '(invité : il doit créer son compte)' : '(ne compte pas : double compte ou hors période)'}</span>`).join('')}</div>` : ''}
-      <div class="race-act">${done ? `<button class="btn btn-gold btn-xl" data-soc="refproof">🎁 Choisir ma récompense</button>` : `<button class="btn btn-gold" data-soc="share">📤 Inviter mes amis</button><button class="btn btn-ghost" data-soc="refproof">🧾 Ma preuve</button>`}</div>
+      <div class="race-act">${ended && N.refRank() >= 0 && N.refRank() < 3 && !G.state.refPrize ? `<button class="btn btn-gold btn-xl" data-soc="refprize">🏆 Réclamer mon prix du podium</button>` : `<button class="btn btn-gold" data-soc="share">📤 Inviter mes amis</button><button class="btn btn-ghost" data-soc="refproof">🧾 Ma preuve</button>`}</div>
       <h4>🏅 Classement du parrainage</h4>
-      ${rows.length ? `<div class="race-board">${rows.map((p, i) => `<div class="${p.uid === me ? 'me' : ''}"><span class="rk">${medal(i)}</span>${TC.Style ? TC.Style.avatar(p, 's') : ''}<b>${esc(p.pseudo || '?')}${TC.Style ? TC.Style.badge(p) : ''}</b><em>${p.refN} ami${p.refN > 1 ? 's' : ''}</em></div>`).join('')}</div>
+      ${rows.length ? `<div class="race-board">${rows.map((p, i) => `<div class="${p.uid === me ? 'me' : ''}"><span class="rk">${medal(i)}</span>${TC.Style ? TC.Style.avatar(p, 's') : ''}<b>${esc(p.pseudo || '?')}${TC.Style ? TC.Style.badge(p) : ''}</b><em>${(p.refV != null ? p.refV : p.refN)} ami${(p.refV != null ? p.refV : p.refN) > 1 ? 's' : ''}${p.refV != null ? ' ✓' : ''}</em></div>`).join('')}</div>
         ${pos < 0 && n > 0 ? `<p class="hint">Tu as ${n} ami${n > 1 ? 's' : ''} : encore un petit effort pour entrer dans le classement !</p>` : pos >= 10 ? `<p class="hint">Tu es ${pos + 1}e avec ${n} ami${n > 1 ? 's' : ''}.</p>` : ''}`
         : `<p class="hint">${N.refBoardRows ? 'Personne dans le classement pour l\'instant : sois le premier !' : 'Chargement du classement…'}</p>`}
       <p class="hint">Le classement est un affichage ; le créateur recompte tes vrais filleuls avant de donner une récompense.</p></div>`;
@@ -272,6 +275,7 @@
     if (a === 'rename') return renameModal();
     if (a === 'add') return busy(b, async () => { const r = await N.addFriend($('#f-add').value); $('#f-add').value = ''; TC.toast(r === 'accepted' ? '🤝 Vous êtes maintenant amis !' : '📨 Demande d\'ami envoyée.', 'ok'); });
     if (a === 'refproof') return refModal();
+    if (a === 'refprize') { const r = N.claimRefPrize(); if (!r.ok) return TC.toast(r.msg, 'bad', 4500); TC.confetti && TC.confetti(300); TC.modal(`<div class="center"><div class="big-emoji">👑</div><h2>Félicitations !</h2><p>Tu termines <b>${r.rank}${r.rank === 1 ? 'er' : 'e'}</b> du concours du recruteur : <b>${fmt.eur(r.prize.eur)}</b> crédités${r.prize.items.length ? ' + ' + r.prize.items.map(i => TC.shopById[i].emoji + ' ' + TC.shopById[i].model).join(' + ') + ' dans ta Collection' : ''}. Titre : ${r.prize.title}</p><div class="modal-actions"><button class="btn btn-gold" data-close>Merci !</button></div></div>`); if (TC.App) TC.App.after(); return; }
     if (a === 'copy' || a === 'share' || a === 'copylink') {
       const url = N.inviteLink();
       const text = `Rejoins-moi sur Trad Center 📈 : pars de 10 € et deviens assez riche pour une Lamborghini ! Crée ton compte avec mon lien :`;
