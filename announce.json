@@ -1,53 +1,33 @@
 {
-  "id": "reouverture-2026-11-29",
-  "emoji": "🎉",
-  "title": "Trad Center est de retour !",
+  "id": "calendrier-avent-2026-12-03",
+  "emoji": "🎄",
+  "title": "Nouveau calendrier de l'Avent !",
   "tab": "portfolio",
   "push": {
-    "title": "🎉 Trad Center est de retour !",
-    "body": "Énorme mise à jour : voyages (ski, jet ski, chasse), animal de compagnie, métiers, graphismes… Viens vite voir !"
+    "title": "🎄 Ton calendrier de l'Avent est prêt !",
+    "body": "Chaque case rapporte un % de ta fortune, et les jours 6, 12, 18 et 24 sont bonus ×2. Ouvre ta case du jour !"
   },
   "items": [
     {
-      "icon": "✈️",
-      "title": "Voyages",
-      "text": "Alpes (ski, télésiège), Riviera (jet ski, yachts) et domaine de chasse : appuie sur ✈️ Voyager (touche J)."
+      "icon": "🗓️",
+      "title": "Des cases à la hauteur de ta fortune",
+      "text": "Chaque case rapporte 0,02 % de ta fortune × le numéro du jour."
     },
     {
-      "icon": "🔫",
-      "title": "Chasse avec lunette",
-      "text": "Fusil à verrou, clic droit pour viser, souffle retenu avec Maj. Permis de chasse au pavillon."
+      "icon": "⭐",
+      "title": "Cases bonus ×2",
+      "text": "Les jours 6, 12, 18 et 24 rapportent le double. Ne les rate pas : une case manquée est perdue !"
     },
     {
-      "icon": "🐾",
-      "title": "Animal de compagnie",
-      "text": "Chien, chat, lapin ou perroquet qui te suit partout. Dans Ma vie › Animal."
+      "icon": "🎁",
+      "title": "Cadeau du 25 décembre",
+      "text": "Cash selon ta fortune, lingot d'or ou, rarement, une voiture de luxe."
     },
     {
-      "icon": "🧍",
-      "title": "Ma vie",
-      "text": "Besoins du personnage, 8 métiers, grades et salaires automatiques."
-    },
-    {
-      "icon": "🏛️",
-      "title": "De vrais bâtiments",
-      "text": "Chalets, hôtels, église, villas : tout a été refait, sur des cartes bien plus grandes."
-    },
-    {
-      "icon": "🕺",
-      "title": "Personnage plus vivant",
-      "text": "Mouvements fluides, saut, accroupi et 7 gestes visibles par tes amis."
-    },
-    {
-      "icon": "📈",
-      "title": "Le trading est retiré",
-      "text": "Tes placements ont été convertis en cash, ton patrimoine ne change pas."
-    },
-    {
-      "icon": "🖥️",
-      "title": "Appli ordinateur",
-      "text": "Windows, Mac et Linux : télécharge-la depuis les Paramètres."
+      "icon": "🎲",
+      "title": "Pile ou face de Noël",
+      "text": "Étoile ou Flocon, une chance sur deux, gain ×2, le 25 décembre."
     }
   ],
-  "button": "C'est parti 🚀"
+  "button": "Ouvrir ma case 🎁"
 }
