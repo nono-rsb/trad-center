@@ -97,7 +97,7 @@
   };
   SH.share = async function () {
     const link = N && N.user && N.inviteLink ? N.inviteLink() : location.origin + location.pathname;
-    const text = '🚀 Viens jouer à Trad Center : trade le Bitcoin et le CAC 40 avec les vrais cours, pars de 10 € et achète des Lamborghini ! On vise 100 joueurs pour débloquer une grosse surprise 🎁';
+    const text = '🚀 Viens jouer à Trad Center : pars de 10 €, trouve un métier, voyage aux Alpes, chasse, adopte un animal et achète des Lamborghini ! On vise 100 joueurs pour débloquer une grosse surprise 🎁';
     try { if (navigator.share) { await navigator.share({ title: 'Trad Center', text, url: link }); return true; } } catch (e) { if (e && e.name === 'AbortError') return false; }
     try { await navigator.clipboard.writeText(text + ' ' + link); TC.toast('📋 Lien copié : colle-le à tes amis !', 'ok'); return true; } catch (e) { prompt('Copie ce lien et envoie-le à tes amis :', link); return true; }
   };

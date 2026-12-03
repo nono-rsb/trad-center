@@ -214,9 +214,6 @@
   function settings() {
     const h = D.health;
     const md = TC.modal(`<h2>⚙️ Paramètres</h2><div class="modal-body">
-      <h4>Sources de données</h4>
-      <div class="kv"><span>Crypto (Binance)</span><b>${h.binance}</b><span>Bourse (Yahoo Finance)</span><b>${h.yahoo}</b><span>Devises</span><b>${D.fxStatus}</b><span>1 € =</span><b>${fmt.num(D.fx.USD, 4)} $</b></div>
-      <p class="hint">${h.relay === 'ok' ? '✅ Ton réseau bloque les sources directes : le jeu utilise les cours relayés par le serveur du jeu (différés de quelques minutes). Tu peux trader.' : 'Si ton réseau (école, box, contrôle parental, Wi-Fi public) bloque une source, le jeu bascule sur les cours relayés du jeu ; sans eux, tu ne peux pas trader. Astuce : essaie avec les données mobiles.'}</p>
       ${TC.Apk ? TC.Apk.settingsHtml() : ''}
       ${TC.Desk ? TC.Desk.settingsHtml() : ''}
       ${TC.Poll ? TC.Poll.settingsHtml() : ''}

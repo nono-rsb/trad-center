@@ -44,7 +44,7 @@
     const up = SO.authMode === 'signup';
     return `<div class="panel auth">
       <div class="center"><img src="icons/icon-192.png" class="install-icon" alt="">${document.body.classList.contains('gated') ? '<p class="gate-hi">👋 Bienvenue sur <b>Trad Center</b> ! Crée ton compte, connecte-toi ou joue en invité pour commencer avec 10 €.</p>' : ''}<h2>${up ? 'Créer mon compte' : 'Connexion'}</h2>
-      <p>${up ? 'Sauvegardez votre partie en ligne, ajoutez vos amis, envoyez-leur de l\'argent ou des bitcoins et comparez vos fortunes.' : 'Retrouvez votre partie sur tous vos appareils.'}</p>
+      <p>${up ? 'Sauvegardez votre partie en ligne, ajoutez vos amis, envoyez-leur de l\'argent et comparez vos fortunes.' : 'Retrouvez votre partie sur tous vos appareils.'}</p>
       ${up && localStorage.getItem('tradcenter.ref') ? '<p class="nbox ok">🎁 Vous avez été invité : créez votre compte puis activez les notifications 🔔 pour offrir 20 € à votre ami.</p>' : ''}</div>
       <div class="seg seg-2"><button data-soc="mode-signup" class="${up ? 'active' : ''}">Créer un compte</button><button data-soc="mode-login" class="${up ? '' : 'active'}">J'ai déjà un compte</button></div>
       ${up ? `<label class="fld">Pseudo<div class="inp"><input id="a-pseudo" maxlength="16" placeholder="ex : LoupDeBourse" autocomplete="nickname"></div></label>` : ''}
@@ -185,7 +185,7 @@
     const holds = Object.keys(S().holdings).filter(id => S().holdings[id].qty > 0);
     let kind = 'cash';
     const md = TC.modal(`<h2>💸 Envoyer à ${esc(friend.avatar || '')} ${esc(friend.pseudo)}</h2><div class="modal-body">
-      <div class="seg seg-2" id="s-kind"><button data-k="cash" class="active">💶 Euros</button><button data-k="asset" ${holds.length ? '' : 'disabled'}>🪙 Crypto / actions</button></div>
+      <div class="seg seg-2" id="s-kind"><button data-k="cash" class="active">💶 Euros</button></div>
       <div id="s-assetw" hidden><label class="fld">Actif<select id="s-asset" class="sel">${holds.map(id => `<option value="${id}">${id} — ${fmt.qty(S().holdings[id].qty)} (${fmt.eur(G.holdingValue(id))})</option>`).join('')}</select></label></div>
       <label class="fld"><span id="s-lab">Montant</span><div class="inp"><input id="s-amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span id="s-unit">€</span></div></label>
       <div class="quick" id="s-quick"><button data-p="10">10 %</button><button data-p="25">25 %</button><button data-p="50">50 %</button><button data-p="100">Max</button></div>

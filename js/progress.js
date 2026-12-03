@@ -18,7 +18,7 @@
     { k: 'nofee', e: '💸', t: 'Lundi sans frais', d: 'Frais de trading à 0 % toute la journée.' },
     { k: 'duel', e: '⚔️', t: 'Mardi des duels', d: 'Le duel gagné rapporte 200 € au lieu de 100 €.' },
     { k: 'xp2', e: '⚡', t: 'Mercredi XP ×2', d: 'Toute l\'expérience gagnée compte double.' },
-    { k: 'btc', e: '₿', t: 'Jeudi Bitcoin', d: 'Chaque ordre sur le Bitcoin rapporte 3× plus d\'XP.' },
+    { k: 'btc', e: '🧍', t: 'Jeudi en forme', d: 'Chaque service de travail rapporte 3× plus d\'XP.' },
     { k: 'missions', e: '🎯', t: 'Vendredi missions ×2', d: 'L\'argent des missions du jour est doublé.' },
     { k: 'bonus2', e: '🎁', t: 'Week-end bonus ×2', d: 'Le bonus quotidien est doublé samedi et dimanche.' },
     { k: 'bonus2', e: '🎁', t: 'Week-end bonus ×2', d: 'Le bonus quotidien est doublé samedi et dimanche.' },
