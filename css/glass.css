@@ -1004,3 +1004,8 @@ html.splashing body { overflow: hidden; }
 .race-prizes b { font-size: .9rem; } .race-prizes span { font-weight: 800; font-size: 1.05rem; } .race-prizes small { opacity: .8; font-size: .72rem; }
 .race-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .race-steps span { padding: 4px 9px; border-radius: 999px; font-size: .78rem; background: rgba(255,255,255,.08); opacity: .8; } .race-steps span.ok { opacity: 1; background: rgba(74,217,145,.22); }
+
+/* Partager partout */
+.hub-prev { text-align: center; margin: 8px 0; } .hub-prev img { max-height: 240px; width: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); } .hub-prev small { display: block; opacity: .7; margin-top: 4px; }
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .hub-wide { grid-column: 1 / -1; }
+.hub-wide { white-space: normal; line-height: 1.25; }
