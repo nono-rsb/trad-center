@@ -121,7 +121,7 @@
   };
 
   /* ---------------- LOYERS ---------------- */
-  G.rentPerHour = () => S().owned.reduce((s, o) => TC.shopById[o.item].type === 'estate' ? s + o.price * TC.RENT_RATE_PER_HOUR : s, 0);
+  G.rentPerHour = () => S().owned.reduce((s, o) => TC.rents(TC.shopById[o.item]) ? s + o.price * TC.rentRate(TC.shopById[o.item]) : s, 0);
   G.pendingRent = () => { const h = Math.min(TC.RENT_MAX_HOURS, (Date.now() - S().lastRent) / 3600000); return G.rentPerHour() * h; };
   G.collectRent = function () {
     const r = G.pendingRent(); S().lastRent = Date.now();

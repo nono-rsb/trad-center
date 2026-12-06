@@ -478,7 +478,7 @@
       const items = (st.owned || []).map(o => TC.shopById[o.item]).filter(Boolean);
       const byType = { car: [], estate: [], luxury: [] }; items.forEach(it => (byType[it.type] || (byType[it.type] = [])).push(it));
       const sec = (t, title) => byType[t] && byType[t].length ? `<h4>${title}</h4><div class="ph-items">${byType[t].map(it => `<div class="ph-item"><span>${it.emoji}</span><b>${esc(it.brand)}</b><small>${esc(it.model)}</small></div>`).join('')}</div>` : '';
-      return (sec('car', '🏎️ Véhicules') + sec('estate', '🏠 Immobilier') + sec('luxury', '💎 Luxe')) || '<div class="muted ph-empty">Aucun objet acheté.</div>';
+      return (sec('car', '🏎️ Véhicules') + sec('estate', '🏠 Immobilier') + sec('luxury', '💎 Luxe') + sec('air', '✈️ Air & mer') + sec('mega', '🌍 Empires')) || '<div class="muted ph-empty">Aucun objet acheté.</div>';
     }
     function city() {
       const hm = TC.City && st.home ? TC.City.homeById[st.home] : null, c = st.city || {};

@@ -435,7 +435,7 @@
   }
 
   /* ---------- Véhicules 3D : silhouette selon le modèle acheté, couleurs du modèle ---------- */
-  const VSTYLE = { kart: 'kart', bumper: 'bumper', 'scooter-elec': 'kick', vespa: 'scooter', mt07: 'moto', clio: 'hatch', golfr: 'hatch', model3: 'sedan', taycan: 'sedan', m3: 'sedan', conti: 'gt', g63: 'g', urus: 'suv', puro: 'suv', cullinan: 'suv', '911': 'sport', gt3rs: 'sportw', roma: 'gt', db12: 'gt', r8: 'super', huracan: 'super', sto: 'superw', '296': 'super', '750s': 'super', sf90: 'super', revuelto: 'super', f40: 'superw', utopia: 'super', jesko: 'superw', chiron: 'hyper', tourbillon: 'hyper' };
+  const VSTYLE = { valkyrie: 'hyper', mistral: 'hyper', f1car: 'hyper', lanoire: 'hyper', mclarenf1: 'super', boattail: 'gt', gto250: 'gt', kart: 'kart', bumper: 'bumper', 'scooter-elec': 'kick', vespa: 'scooter', mt07: 'moto', clio: 'hatch', golfr: 'hatch', model3: 'sedan', taycan: 'sedan', m3: 'sedan', conti: 'gt', g63: 'g', urus: 'suv', puro: 'suv', cullinan: 'suv', '911': 'sport', gt3rs: 'sportw', roma: 'gt', db12: 'gt', r8: 'super', huracan: 'super', sto: 'superw', '296': 'super', '750s': 'super', sf90: 'super', revuelto: 'super', f40: 'superw', utopia: 'super', jesko: 'superw', chiron: 'hyper', tourbillon: 'hyper' };
   V.vstyle = it => VSTYLE[it.id] || (it.emoji === '🛴' ? 'kick' : it.emoji === '🛵' ? 'scooter' : it.emoji === '🏍️' ? 'moto' : it.emoji === '🚙' ? 'suv' : it.price > 150000 ? 'super' : it.price > 60000 ? 'sport' : 'hatch');
   const PROF = { // profil vu de côté : [x (vers l'avant), y] en mètres
     hatch: { L: 4.05, W: 1.78, wb: 2.55, wr: .32, ly: .62, body: [[-2.02, .3], [-2.05, .86], [-1.75, 1.0], [1.3, 1.0], [1.95, .82], [2.02, .55], [2.0, .3]], cab: [[-1.9, .98], [-1.68, 1.46], [.15, 1.49], [.98, .99]] },

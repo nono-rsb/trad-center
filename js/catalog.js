@@ -165,17 +165,74 @@ TC.SHOP = [
   { id: 'club', type: 'luxury', brand: 'Football', model: 'Club de 1re division', price: 500000000, emoji: '⚽', grad: ['#43a047','#0b3d0e'], specs: { Stade: '45 000 places' } },
   { id: 'traineau', type: 'luxury', brand: 'Édition limitée Noël', model: 'Traîneau du Père Noël', price: 25000, emoji: '🛷', grad: ['#c62828','#1b5e20'], specs: { Rennes: '9', Disponible: 'le 25 décembre seulement' }, limited: 'xmas' },
   { id: 'fusee', type: 'luxury', brand: 'Espace', model: 'Fusée privée', price: 2000000000, emoji: '🚀', grad: ['#311b92','#000'], specs: { Destination: 'Orbite basse' } },
+  // ======== AIR & MER (nouveau) ========
+  { id: 'robinson', type: 'air', brand: 'Robinson', model: 'R66 Hélicoptère', price: 1200000, emoji: '🚁', grad: ['#90caf9','#0d47a1'], specs: { 'Places': '5', 'Autonomie': '650 km' } },
+  { id: 'hovercraft', type: 'air', brand: 'Griffon', model: 'Aéroglisseur de luxe', price: 1500000, emoji: '🛥️', grad: ['#80deea','#006064'], specs: { 'Vitesse': '80 km/h' } },
+  { id: 'voilier', type: 'air', brand: 'Swan', model: 'Voilier de course 24 m', price: 8000000, emoji: '⛵', grad: ['#e3f2fd','#1565c0'], specs: { 'Longueur': '24 m' } },
+  { id: 'citation', type: 'air', brand: 'Cessna', model: 'Citation CJ4', price: 11000000, emoji: '🛩️', grad: ['#eceff1','#455a64'], specs: { 'Passagers': '9', 'Autonomie': '4 000 km' } },
+  { id: 'h160', type: 'air', brand: 'Airbus', model: 'H160 VIP', price: 18000000, emoji: '🚁', grad: ['#cfd8dc','#263238'], specs: { 'Passagers': '10', 'Cabine': 'cuir' } },
+  { id: 'yacht50', type: 'air', brand: 'Sunseeker', model: 'Yacht 50 m', price: 38000000, emoji: '🛥️', grad: ['#ffffff','#1565c0'], specs: { 'Longueur': '50 m', 'Cabines': '6' } },
+  { id: 'falcon', type: 'air', brand: 'Dassault', model: 'Falcon 8X', price: 62000000, emoji: '✈️', grad: ['#fafafa','#37474f'], specs: { 'Autonomie': '11 900 km', 'Passagers': '16' } },
+  { id: 'sousmarin', type: 'air', brand: 'Triton', model: 'Sous-marin de luxe', price: 85000000, emoji: '🚢', grad: ['#26c6da','#01579b'], specs: { 'Profondeur': '1 000 m' } },
+  { id: 'blimp', type: 'air', brand: 'Zeppelin', model: 'Dirigeable de luxe', price: 220000000, emoji: '🎈', grad: ['#ffcc80','#bf360c'], specs: { 'Salons': '3', 'Passagers': '12' } },
+  { id: 'bbj', type: 'air', brand: 'Boeing', model: '787 Dreamliner VIP', price: 280000000, emoji: '✈️', grad: ['#ffffff','#1a237e'], specs: { 'Chambres': '4', 'Autonomie': '15 000 km' } },
+  { id: 'megayacht', type: 'air', brand: 'Lürssen', model: 'Mégayacht 140 m', price: 650000000, emoji: '🛳️', grad: ['#ffffff','#0d1b4a'], specs: { 'Piscines': '2', 'Hélipad': 'oui' } },
+  { id: 'a380', type: 'air', brand: 'Airbus', model: 'A380 VIP', price: 900000000, emoji: '✈️', grad: ['#eeeeee','#0d47a1'], specs: { 'Étages': '2', 'Spa': 'oui' } },
+  { id: 'supersonique', type: 'air', brand: 'Aerion', model: 'Jet supersonique AS3', price: 1500000000, emoji: '🚀', grad: ['#cfd8dc','#000000'], specs: { 'Vitesse': 'Mach 1,6' } },
+  { id: 'croisiere', type: 'air', brand: 'Silversea', model: 'Paquebot de croisière privé', price: 1800000000, emoji: '🚢', grad: ['#ffffff','#01579b'], specs: { 'Passagers': '2 000' } },
+  { id: 'navette', type: 'air', brand: 'Orbital', model: 'Navette spatiale privée', price: 6000000000, emoji: '🛰️', grad: ['#b39ddb','#000000'], specs: { 'Destination': 'Station orbitale' } },
+  // ======== EMPIRES : îles, châteaux, équipes, entreprises (nouveau) — rapportent chaque heure ========
+  { id: 'manoir', type: 'mega', brand: 'Écosse', model: 'Manoir des Highlands', price: 85000000, emoji: '🏰', grad: ['#78909c','#263238'], specs: { 'Domaine': '800 ha' }, rr: 0.004 },
+  { id: 'chalet', type: 'mega', brand: 'Courchevel', model: 'Chalet 1850 Palace', price: 120000000, emoji: '🏔️', grad: ['#eceff1','#5d4037'], specs: { 'Chambres': '14', 'Spa': 'oui' }, rr: 0.004 },
+  { id: 'chateau', type: 'mega', brand: 'Loire', model: 'Château Renaissance', price: 140000000, emoji: '🏰', grad: ['#d7ccc8','#4e342e'], specs: { 'Parc': '120 ha' }, rr: 0.004 },
+  { id: 'beverly', type: 'mega', brand: 'Beverly Hills', model: 'Villa Hillcrest', price: 190000000, emoji: '🌴', grad: ['#ffe0b2','#e65100'], specs: { 'Cinéma': 'oui', 'Piscines': '3' }, rr: 0.004 },
+  { id: 'maldives', type: 'mega', brand: 'Maldives', model: 'Île privée & bungalows', price: 320000000, emoji: '🏝️', grad: ['#4dd0e1','#006064'], specs: { 'Bungalows': '30' }, rr: 0.003 },
+  { id: 'resort', type: 'mega', brand: 'Seychelles', model: 'Complexe hôtelier 5 étoiles', price: 900000000, emoji: '🏨', grad: ['#fff59d','#f57f17'], specs: { 'Chambres': '400' }, rr: 0.003 },
+  { id: 'station', type: 'mega', brand: 'Alpes', model: 'Station de ski privée', price: 1200000000, emoji: '⛷️', grad: ['#e3f2fd','#0d47a1'], specs: { 'Pistes': '120 km' }, rr: 0.002 },
+  { id: 'tv', type: 'mega', brand: 'Médias', model: 'Chaîne de télévision', price: 2400000000, emoji: '📺', grad: ['#ef9a9a','#b71c1c'], specs: { 'Audience': '12 M' }, rr: 0.0015 },
+  { id: 'f1', type: 'mega', brand: 'Sport', model: 'Écurie de Formule 1', price: 3500000000, emoji: '🏎️', grad: ['#e53935','#000000'], specs: { 'Pilotes': '2' }, rr: 0.0015 },
+  { id: 'nba', type: 'mega', brand: 'Sport', model: 'Franchise de basket', price: 4200000000, emoji: '🏀', grad: ['#ffab40','#bf360c'], specs: { 'Salle': '20 000 places' }, rr: 0.0015 },
+  { id: 'archipel', type: 'mega', brand: 'Pacifique', model: 'Archipel privé', price: 4500000000, emoji: '🏝️', grad: ['#26c6da','#004d40'], specs: { 'Îles': '14' }, rr: 0.0015 },
+  { id: 'compagnie', type: 'mega', brand: 'Aviation', model: 'Compagnie aérienne', price: 12000000000, emoji: '🛫', grad: ['#42a5f5','#0d47a1'], specs: { 'Avions': '180' }, rr: 0.001 },
+  { id: 'banque', type: 'mega', brand: 'Finance', model: 'Banque privée internationale', price: 25000000000, emoji: '🏦', grad: ['#ffd54f','#3e2723'], specs: { 'Agences': '2 000' }, rr: 0.0008 },
+  { id: 'ville', type: 'mega', brand: 'Urbanisme', model: 'Ville nouvelle (500 000 habitants)', price: 40000000000, emoji: '🏙️', grad: ['#90caf9','#1a237e'], specs: { 'Habitants': '500 000' }, rr: 0.0008 },
+  { id: 'micronation', type: 'mega', brand: 'Océan', model: 'Micro-nation insulaire', price: 80000000000, emoji: '🇺🇳', grad: ['#80deea','#004d40'], specs: { 'Constitution': 'la tienne' }, rr: 0.0005 },
+  { id: 'mars', type: 'mega', brand: 'Espace', model: 'Colonie sur Mars', price: 200000000000, emoji: '🪐', grad: ['#ff7043','#3e2723'], specs: { 'Colons': '10 000' }, rr: 0.0003 },
+  // ======== LUXE : collections uniques (nouveau) ========
+  { id: 'patek', type: 'luxury', brand: 'Patek Philippe', model: 'Grandmaster Chime', price: 31000000, emoji: '⌚', grad: ['#bdbdbd','#212121'], specs: { 'Complications': '20' } },
+  { id: 'fabrege', type: 'luxury', brand: 'Fabergé', model: 'Œuf impérial', price: 40000000, emoji: '🥚', grad: ['#ffd54f','#6a1b9a'], specs: { 'Époque': '1905' } },
+  { id: 'stradivarius', type: 'luxury', brand: 'Stradivari', model: 'Violon 1721', price: 16000000, emoji: '🎻', grad: ['#a1887f','#3e2723'], specs: { 'Âge': '300 ans' } },
+  { id: 'vins', type: 'luxury', brand: 'Grands crus', model: 'Cave de 20 000 bouteilles', price: 12000000, emoji: '🍷', grad: ['#8e24aa','#311b92'], specs: { 'Millésimes': '1900-2020' } },
+  { id: 'trex', type: 'luxury', brand: 'Paléontologie', model: 'Squelette de T-Rex', price: 70000000, emoji: '🦖', grad: ['#bcaaa4','#4e342e'], specs: { 'Âge': '67 M d\'années' } },
+  { id: 'meteorite', type: 'luxury', brand: 'Espace', model: 'Météorite lunaire', price: 90000000, emoji: '☄️', grad: ['#90a4ae','#000000'], specs: { 'Poids': '12 kg' } },
+  { id: 'hope', type: 'luxury', brand: 'Joaillerie', model: 'Diamant Hope', price: 250000000, emoji: '💎', grad: ['#4fc3f7','#01579b'], specs: { 'Carats': '45,5' } },
+  { id: 'tresor', type: 'luxury', brand: 'Histoire', model: 'Trésor de pirate', price: 300000000, emoji: '🏴‍☠️', grad: ['#ffca28','#3e2723'], specs: { 'Pièces': '12 000' } },
+  { id: 'tableau', type: 'luxury', brand: 'Musée', model: 'Tableau de maître', price: 450000000, emoji: '🖼️', grad: ['#ffe0b2','#4e342e'], specs: { 'Époque': 'XVIe siècle' } },
+  { id: 'lingot', type: 'luxury', brand: 'Banque', model: 'Lingot d\'or géant', price: 1000000000, emoji: '🪙', grad: ['#ffd54f','#ff6f00'], specs: { 'Poids': '400 kg' } },
+  { id: 'couronne', type: 'luxury', brand: 'Histoire', model: 'Joyaux de la Couronne', price: 5000000000, emoji: '👑', grad: ['#ffd54f','#6a1b9a'], specs: { 'Pièces': '142' } },
+  // ======== VÉHICULES D'EXCEPTION (nouveau) ========
+  { id: 'valkyrie', type: 'car', brand: 'Aston Martin', model: 'Valkyrie', price: 3600000, emoji: '🚀', grad: ['#1b5e20','#000000'], specs: { 'Puissance': '1160 ch', 'Vitesse max': '350 km/h' } },
+  { id: 'mistral', type: 'car', brand: 'Bugatti', model: 'Mistral', price: 5000000, emoji: '🚀', grad: ['#1a3a8a','#000000'], specs: { 'Puissance': '1600 ch', 'Type': 'Roadster' } },
+  { id: 'f1car', type: 'car', brand: 'Formule 1', model: 'Monoplace de collection', price: 15000000, emoji: '🏎️', grad: ['#e53935','#000000'], specs: { 'Puissance': '1000 ch' } },
+  { id: 'lanoire', type: 'car', brand: 'Bugatti', model: 'La Voiture Noire', price: 18000000, emoji: '👑', grad: ['#000000','#424242'], specs: { 'Exemplaire': 'unique' } },
+  { id: 'mclarenf1', type: 'car', brand: 'McLaren', model: 'F1 (1993)', price: 25000000, emoji: '🏎️', grad: ['#ff6f00','#212121'], specs: { 'Puissance': '627 ch' } },
+  { id: 'boattail', type: 'car', brand: 'Rolls-Royce', model: 'Boat Tail', price: 28000000, emoji: '👑', grad: ['#bcaaa4','#3e2723'], specs: { 'Exemplaire': '3 au monde' } },
+  { id: 'gto250', type: 'car', brand: 'Ferrari', model: '250 GTO (1962)', price: 70000000, emoji: '🏎️', grad: ['#c62828','#212121'], specs: { 'Exemplaires': '36' } },
 ];
 
 TC.SHOP_TYPES = {
   car:    { label: 'Concession', icon: '🏎️', resale: 0.80, note: 'Revente à 80 % du prix d\'achat' },
   estate: { label: 'Immobilier', icon: '🏠', resale: 0.95, note: 'Rapporte un loyer chaque heure · revente à 95 %' },
   luxury: { label: 'Luxe',       icon: '💎', resale: 0.85, note: 'Revente à 85 % du prix d\'achat' },
+  air:    { label: 'Air & mer',  icon: '✈️', resale: 0.80, note: 'Hélicoptères, jets, yachts, sous-marins · revente à 80 %' },
+  mega:   { label: 'Empires',    icon: '🌍', resale: 0.90, note: 'Îles, châteaux, équipes, entreprises : ils rapportent un revenu chaque heure · revente à 90 %' },
 };
 
 // Loyer horaire = 2 % de la valeur du bien : remboursé en ~2 jours (accéléré pour le jeu)
 TC.RENT_RATE_PER_HOUR = 0.02;
 TC.RENT_MAX_HOURS = 48;
+TC.rents = it => it.type === 'estate' || it.type === 'mega';          // biens qui rapportent chaque heure
+TC.rentRate = it => it.rr || TC.RENT_RATE_PER_HOUR;                       // taux horaire (les empires ont un taux propre, plus bas)
 
 TC.shopById = {};
 TC.SHOP.forEach(s => { TC.shopById[s.id] = s; });
