@@ -309,6 +309,10 @@ async function main() {
     let sent = 0;
     await claudeFriends(); await claudeTransfers();
     const users = await loadUsers();
+    try { // cadeaux par fichier (gifts.json) : on vérifie dans le journal que le destinataire existe
+      const gj = JSON.parse(fs.readFileSync(path.join(ROOT, 'gifts.json'), 'utf8')), nm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '');
+      if (verbose) for (const g of gj.gifts || []) { const hit = users.filter(u => nm(u.pseudo) === nm(g.pseudo)), near = users.filter(u => nm(u.pseudo).includes(nm(g.pseudo)) || nm(g.pseudo).includes(nm(u.pseudo))).map(u => u.pseudo).slice(0, 6); log('CADEAU', g.id, '→', g.pseudo, hit.length ? 'JOUEUR TROUVÉ (' + hit[0].pseudo + ')' : 'INTROUVABLE', 'proches :', JSON.stringify(near)); }
+    } catch (e) { }
     { const T = {}; let n = 0; users.forEach(u => { if (u.poll1) { T[u.poll1] = (T[u.poll1] || 0) + 1; n++; } }); if (verbose) log('SONDAGE plateforme :', n + ' réponse(s) sur ' + users.length + ' joueurs', JSON.stringify(T)); }
     const pseudo = {}; users.forEach(u => { pseudo[u.uid] = u.pseudo; });
     const subs = [];
