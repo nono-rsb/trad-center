@@ -117,7 +117,7 @@
 
   /* ================= BOUTIQUE ================= */
   UI.shopType = 'car';
-  const shopSeg = type => `<div class="seg seg-4 shop-tabs" id="shop-tabs">${Object.entries(TC.SHOP_TYPES).map(([k, v]) => `<button data-shop="${k}" class="${k === type ? 'active' : ''}">${v.icon} ${v.label}</button>`).join('')}<button data-shop="chest" class="${type === 'chest' ? 'active' : ''}">🧰 Coffre</button></div>`;
+  const shopSeg = type => `<div class="seg seg-${Object.keys(TC.SHOP_TYPES).length + 1} shop-tabs" id="shop-tabs">${Object.entries(TC.SHOP_TYPES).map(([k, v]) => `<button data-shop="${k}" class="${k === type ? 'active' : ''}">${v.icon} ${v.label}</button>`).join('')}<button data-shop="chest" class="${type === 'chest' ? 'active' : ''}">🧰 Coffre</button></div>`;
   UI.shop = function (type) {
     type = type || UI.shopType; UI.shopType = type;
     if (type === 'chest' && TC.Chest.isSpinning()) return; // ne pas effacer la roulette en cours
@@ -132,7 +132,7 @@
         <div class="shop-cash">Cash : <b>${fmt.eur(cash)}</b> <div class="seg" data-sort><button data-sort="asc" class="${UI.shopSort === 'asc' ? 'active' : ''}">Prix ↑</button><button data-sort="desc" class="${UI.shopSort === 'desc' ? 'active' : ''}">Prix ↓</button></div></div></div>
       <div class="shop-grid">${items.map(it => {
         const can = cash >= it.price; const pct = Math.min(100, cash / it.price * 100); const n = ownedCount(it.id);
-        const rent = type === 'estate' ? `<div class="rent">🏠 Loyer : <b>${fmt.eur(it.price * TC.RENT_RATE_PER_HOUR)}/h</b></div>` : '';
+        const rent = TC.rents(it) ? `<div class="rent">🏠 Revenu : <b>${fmt.eur(it.price * TC.rentRate(it))}/h</b></div>` : '';
         return `<div class="item ${can ? 'can' : ''}" data-item="${it.id}">
           ${TC.itemVis(it, '', `${n ? `<i class="owned">✔ ${n > 1 ? n + '× ' : ''}possédé</i>` : ''}${S().goal === it.id ? '<i class="isgoal">🎯 Objectif</i>' : ''}${TC.imgPage(it.id) ? `<a class="credit" href="${TC.imgPage(it.id)}" target="_blank" rel="noopener" title="Photo : Wikipedia / Wikimedia Commons">ⓘ</a>` : ''}`)}
           <div class="item-body"><small>${esc(it.brand)}</small><h3>${esc(it.model)}</h3>
@@ -168,14 +168,14 @@
 
   /* ================= COLLECTION ================= */
   UI.collection = function () {
-    const s = S(); const groups = { car: [], estate: [], luxury: [] };
+    const s = S(); const groups = { car: [], estate: [], luxury: [], air: [], mega: [] };
     s.owned.forEach(o => groups[TC.shopById[o.item].type].push(o));
     const rph = G.rentPerHour(); const pend = G.pendingRent();
     const card = o => {
       const it = TC.shopById[o.item];
       return `<div class="item own">${TC.itemVis(it, 'sm')}
         <div class="item-body"><small>${esc(it.brand)}</small><h3>${esc(it.model)}</h3>
-        <div class="specs"><span>Acheté <b>${fmt.eur(o.price)}</b></span><span>Le <b>${new Date(o.t).toLocaleDateString('fr-FR')}</b></span>${it.type === 'estate' ? `<span>Loyer <b>${fmt.eur(o.price * TC.RENT_RATE_PER_HOUR)}/h</b></span>` : ''}</div>
+        <div class="specs"><span>Acheté <b>${fmt.eur(o.price)}</b></span><span>Le <b>${new Date(o.t).toLocaleDateString('fr-FR')}</b></span>${TC.rents(it) ? `<span>Revenu <b>${fmt.eur(o.price * TC.rentRate(it))}/h</b></span>` : ''}</div>
         <button class="btn btn-sm btn-ghost" data-sellitem="${o.uid}">Revendre ${fmt.eur(G.itemResale(o))}</button></div></div>`;
     };
     const star = s.owned.slice().sort((a, b) => b.price - a.price)[0];
@@ -190,13 +190,15 @@
         <div class="card"><span>🏆</span><label>Objets possédés</label><b>${s.owned.length}</b></div>
         <div class="card"><span>✨</span><label>Prestige</label><b>${fmt.num(G.prestige(), 0)}</b></div>
         <div class="card"><span>💎</span><label>Valeur de revente</label><b>${fmt.eur(G.itemsValue())}</b></div>
-        <div class="card"><span>🏠</span><label>Loyers par heure</label><b>${fmt.eur(rph)}</b></div>
+        <div class="card"><span>🏠</span><label>Revenus par heure</label><b>${fmt.eur(rph)}</b></div>
       </div>
       ${rph > 0 ? `<div class="panel rentp"><div>🏠 Loyers à encaisser : <b id="rent-pend">${fmt.eur(pend)}</b> <small>(accumulation max ${TC.RENT_MAX_HOURS} h · <span class="taxl" data-taxinfo>🏛️ impôt ${TC.Tax ? TC.Tax.pct(TC.Tax.rate()) : '0 %'} ⓘ</span>)</small></div><button class="btn btn-gold" id="b-rent" ${pend < 0.01 ? 'disabled' : ''}>Encaisser</button></div>` : ''}
       ${s.owned.length ? '' : '<div class="panel empty big">Votre collection est vide.<br>Faites fructifier vos 10 € puis offrez-vous votre première voiture dans la <b>Concession</b> ! 🏎️</div>'}
       ${groups.car.length ? `<div class="panel"><h3>🏎️ Garage</h3><div class="shop-grid">${groups.car.map(card).join('')}</div></div>` : ''}
       ${groups.estate.length ? `<div class="panel"><h3>🏠 Propriétés</h3><div class="shop-grid">${groups.estate.map(card).join('')}</div></div>` : ''}
       ${groups.luxury.length ? `<div class="panel"><h3>💎 Luxe</h3><div class="shop-grid">${groups.luxury.map(card).join('')}</div></div>` : ''}
+      ${groups.air.length ? `<div class="panel"><h3>✈️ Air & mer</h3><div class="shop-grid">${groups.air.map(card).join('')}</div></div>` : ''}
+      ${groups.mega.length ? `<div class="panel"><h3>🌍 Empires</h3><div class="shop-grid">${groups.mega.map(card).join('')}</div></div>` : ''}
       <div id="coll-ach"></div>`;
     UI.ach($('#coll-ach'));
   };

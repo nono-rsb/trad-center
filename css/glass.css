@@ -1009,3 +1009,7 @@ html.splashing body { overflow: hidden; }
 .hub-prev { text-align: center; margin: 8px 0; } .hub-prev img { max-height: 240px; width: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); } .hub-prev small { display: block; opacity: .7; margin-top: 4px; }
 .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .hub-wide { grid-column: 1 / -1; }
 .hub-wide { white-space: normal; line-height: 1.25; }
+
+.seg-5, .seg-6, .seg-7 { display: grid; width: 100%; } .seg-6 { grid-template-columns: repeat(6, 1fr); } .seg-7 { grid-template-columns: repeat(7, 1fr); }
+.shop-tabs.seg-6 { max-width: 900px; } .shop-tabs.seg-6 button { padding-left: 4px; padding-right: 4px; font-size: .85rem; }
+@media (max-width: 700px) { .shop-tabs.seg-6 { grid-template-columns: repeat(3, 1fr); } }

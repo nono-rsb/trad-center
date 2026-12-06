@@ -34,7 +34,7 @@
   function setTab(t) {
     if (t === 'markets') t = 'portfolio'; // le trading a été retiré du jeu
     if (document.body.classList.contains('gated')) t = 'social'; // pas de compte : connexion d'abord
-    if (['car', 'estate', 'luxury'].includes(t)) { UI.shopType = t; t = 'shop'; }
+    if (['car', 'estate', 'luxury', 'air', 'mega'].includes(t)) { UI.shopType = t; t = 'shop'; }
     if (t === 'ach') t = 'collection';
     UI.tab = t;
     $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
@@ -84,7 +84,7 @@
   function celebrate(it) {
     TC.modal(`<div class="center">${TC.itemVis(it, 'modal-vis xl')}
       <h2>${it.brand} ${it.model}</h2><p>est désormais à vous ! Retrouvez-la dans votre <b>Collection</b>.</p>
-      ${it.type === 'estate' ? `<p>🏠 Ce bien vous rapporte <b>${fmt.eur(it.price * TC.RENT_RATE_PER_HOUR)}</b> de loyer chaque heure.</p>` : ''}
+      ${TC.rents(it) ? `<p>🏠 Ce bien vous rapporte <b>${fmt.eur(it.price * TC.rentRate(it))}</b> chaque heure.</p>` : ''}
       <div class="modal-actions"><button class="btn btn-gold" data-close>Génial ! 🎉</button></div></div>`);
   }
 
