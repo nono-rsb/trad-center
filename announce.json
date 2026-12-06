@@ -1,55 +1,39 @@
 {
-  "id": "appli-android-2026-12-06",
-  "emoji": "📲",
-  "title": "L'appli Android est là !",
-  "tab": "portfolio",
-  "text": "Installe Trad Center comme une vraie appli : elle se met à jour toute seule, et le concours du recruteur continue !",
-  "url": "https://nono-rsb.github.io/trad-center/android.html",
+  "id": "grosse-maj-2026-12-06",
+  "emoji": "🛍️",
+  "title": "Énorme mise à jour : plein de choses à acheter !",
+  "tab": "shop",
+  "text": "Le jeu est de retour avec 33 nouveautés, pensées pour les gros portefeuilles.",
   "push": {
-    "title": "📲 L'appli Android de Trad Center est là !",
-    "body": "Télécharge-la depuis le jeu : elle se met à jour toute seule. Installation en 4 étapes expliquée dans la fenêtre de nouveautés."
+    "title": "🛍️ Énorme mise à jour : 33 nouveautés à acheter !",
+    "body": "Jets, hélicoptères, mégayachts, îles privées, châteaux, équipe de F1, colonie sur Mars… Les empires rapportent un revenu chaque heure. Viens voir !"
   },
   "items": [
     {
-      "icon": "1️⃣",
-      "title": "Télécharge le fichier",
-      "text": "Touche le bouton « Télécharger l'appli » ci-dessous (page android.html) puis « ⬇️ Télécharger l'appli (APK) »."
+      "icon": "✈️",
+      "title": "Air & mer",
+      "text": "Hélicoptères, jets privés, Boeing 787 et A380 VIP, mégayacht de 140 m, sous-marin, dirigeable, jet supersonique et navette spatiale privée."
     },
     {
-      "icon": "2️⃣",
-      "title": "Ouvre le fichier trad-center.apk",
-      "text": "Quand le téléchargement est fini, ouvre-le depuis la notification ou le dossier Téléchargements."
+      "icon": "🌍",
+      "title": "Empires",
+      "text": "Châteaux, île privée aux Maldives, station de ski, chaîne de télévision, écurie de F1, franchise de basket, compagnie aérienne, banque privée, ville nouvelle, micro-nation et colonie sur Mars. Chaque empire rapporte un revenu toutes les heures."
     },
     {
-      "icon": "3️⃣",
-      "title": "Autorise l'installation",
-      "text": "Si Android le demande, accepte « Sources inconnues » pour ton navigateur. L'avertissement est normal : l'appli ne vient pas du Play Store."
+      "icon": "💎",
+      "title": "11 pièces uniques",
+      "text": "Diamant Hope, squelette de T-Rex, œuf Fabergé, violon Stradivarius, tableau de maître, lingot d'or de 400 kg, Joyaux de la Couronne…"
     },
     {
-      "icon": "4️⃣",
-      "title": "Installe et connecte-toi",
-      "text": "Touche « Installer », ouvre Trad Center et connecte-toi avec ton compte : tu retrouves ta partie."
-    },
-    {
-      "icon": "🔄",
-      "title": "Mises à jour automatiques",
-      "text": "Le jeu s'ouvre toujours à sa dernière version. Si l'appli elle-même change, le jeu te propose le nouveau fichier."
-    },
-    {
-      "icon": "🍎",
-      "title": "Sur iPhone",
-      "text": "Ouvre le jeu dans Safari, touche Partager puis « Sur l'écran d'accueil »."
-    },
-    {
-      "icon": "🖥️",
-      "title": "Sur ordinateur",
-      "text": "Une appli Windows, Mac et Linux est dans les Paramètres du jeu."
+      "icon": "🏎️",
+      "title": "7 voitures d'exception",
+      "text": "Bugatti La Voiture Noire, Rolls-Royce Boat Tail, McLaren F1, Ferrari 250 GTO, Aston Martin Valkyrie, Bugatti Mistral et une Formule 1 de collection."
     },
     {
       "icon": "🏆",
-      "title": "N'oublie pas le concours",
-      "text": "Invite des joueurs avec ton lien (onglet Amis) : 10 Md€ pour le 1er !"
+      "title": "Le concours continue",
+      "text": "Invite des joueurs avec ton lien : 10 Md€ pour le 1er, jusqu'au 31 décembre."
     }
   ],
-  "button": "Télécharger l'appli 📲"
+  "button": "Voir la boutique 🛍️"
 }
