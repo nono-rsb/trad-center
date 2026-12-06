@@ -396,6 +396,22 @@ async function main() {
       }
     } catch (e) { }
 
+    // Notifications ciblées (fichier notify-to.json : [{ id, pseudo, title, body, url }]) : une seule fois par id, au joueur dont le pseudo correspond
+    try {
+      const nt = JSON.parse(fs.readFileSync(path.join(ROOT, 'notify-to.json'), 'utf8')), nm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '');
+      st.ann = st.ann || {};
+      for (const it of nt) {
+        if (!it || !it.id || !it.pseudo || !it.title) continue;
+        const u = users.find(x => nm(x.pseudo) === nm(it.pseudo)); if (!u) { if (verbose) log('notif ciblée', it.id, ': joueur introuvable'); continue; }
+        const mine = subs.filter(s => !s.dead && s.uid === u.uid);
+        if (verbose) log('notif ciblée', it.id, '→', u.pseudo, ':', mine.length, 'appareil(s) abonné(s)');
+        for (const s of mine) {
+          const k = 'nt:' + it.id + ':' + s.sub.endpoint.slice(-40); if (st.ann[k]) continue; st.ann[k] = Date.now();
+          await push(s, { title: it.title, body: it.body, tag: 'direct-' + it.id, url: it.url || './' }); log('notif ciblée envoyée à', u.pseudo);
+        }
+      }
+    } catch (e) { }
+
     // Relance ciblée (fichier poll-remind.json) : seulement les joueurs qui n'ont pas encore répondu au sondage, une seule fois par id
     try {
       const rm = JSON.parse(fs.readFileSync(path.join(ROOT, 'poll-remind.json'), 'utf8'));
