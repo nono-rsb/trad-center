@@ -14,6 +14,7 @@
   const N = () => TC.Net;
   const hint = () => { const u = navigator.userAgent || ''; return /iPhone|iPad|iPod/i.test(u) ? 'i' : /Android/i.test(u) ? 'a' : null; };
   const answered = () => { const p = N() && N().profile; return !!(p && p.poll1) || (() => { try { return localStorage.getItem('tc.poll.' + ID) === '1'; } catch (e) { return false; } })(); };
+  P.answered = () => answered();
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
   async function save(v) {
     lsSet('tc.poll.' + ID, '1'); lsSet('tc.poll.ans', v);

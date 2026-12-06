@@ -313,7 +313,7 @@ async function main() {
       const gj = JSON.parse(fs.readFileSync(path.join(ROOT, 'gifts.json'), 'utf8')), nm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '');
       if (verbose) for (const g of gj.gifts || []) { const hit = users.filter(u => nm(u.pseudo) === nm(g.pseudo)), near = users.filter(u => nm(u.pseudo).includes(nm(g.pseudo)) || nm(g.pseudo).includes(nm(u.pseudo))).map(u => u.pseudo).slice(0, 6); log('CADEAU', g.id, '→', g.pseudo, hit.length ? 'JOUEUR TROUVÉ (' + hit[0].pseudo + ')' : 'INTROUVABLE', 'proches :', JSON.stringify(near)); }
     } catch (e) { }
-    { const T = {}; let n = 0; users.forEach(u => { if (u.poll1) { T[u.poll1] = (T[u.poll1] || 0) + 1; n++; } }); if (verbose) log('SONDAGE plateforme :', n + ' réponse(s) sur ' + users.length + ' joueurs', JSON.stringify(T)); }
+    { const T = {}; let n = 0; users.forEach(u => { if (u.poll1) { T[u.poll1] = (T[u.poll1] || 0) + 1; n++; } }); if (verbose) log('SONDAGE plateforme :', n + ' réponse(s) sur ' + users.length + ' joueurs', JSON.stringify(T)); const T2 = {}; let n2 = 0; users.forEach(u => { if (u.poll2) { T2[u.poll2] = (T2[u.poll2] || 0) + 1; n2++; } }); if (verbose) log('SONDAGE appli Android :', n2 + ' réponse(s) sur ' + users.length + ' joueurs', JSON.stringify(T2)); }
     const pseudo = {}; users.forEach(u => { pseudo[u.uid] = u.pseudo; });
     const subs = [];
     users.forEach(u => Object.entries(u.push || {}).forEach(([dev, p]) => { if (p && p.sub && p.sub.endpoint && !st.dead[p.sub.endpoint]) subs.push({ uid: u.uid, dev, ...p }); }));
@@ -416,7 +416,7 @@ async function main() {
     try {
       const rm = JSON.parse(fs.readFileSync(path.join(ROOT, 'poll-remind.json'), 'utf8'));
       if (rm && rm.id && rm.title) {
-        const done = new Set(users.filter(u => u.poll1).map(u => u.uid)); let n = 0;
+        const fld = rm.field || 'poll1', done = new Set(users.filter(u => u[fld]).map(u => u.uid)); let n = 0;
         for (const s of subs.filter(s => !s.dead && !done.has(s.uid))) {
           const k = 'pr:' + rm.id + ':' + s.sub.endpoint.slice(-40);
           if (st.ann[k]) continue; st.ann[k] = Date.now(); n++;
