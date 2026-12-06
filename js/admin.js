@@ -274,7 +274,7 @@
       const pend = [];
       users.forEach(u => (u.shareClaims || []).forEach(c => { if (!decided[c.id] && R[c.kind]) pend.push({ u, c }); }));
       pend.sort((a, b) => a.c.at - b.c.at);
-      return pend.length ? `<div class="adm-claims"><h4>📣 Demandes de récompense (${pend.length})</h4>${pend.map(({ u, c }) => `<div class="adm-claim"><div><b>${esc(u.pseudo || '?')}</b><small>${R[c.kind].e} ${esc(R[c.kind].label)} · ${fmt.time(c.at)}</small></div><b>${fmt.eur(c.eur)}</b>
+      return pend.length ? `<div class="adm-claims"><h4>📣 Demandes de récompense (${pend.length})</h4>${pend.map(({ u, c }) => `<div class="adm-claim"><div><b>${esc(u.pseudo || '?')}</b><small>${R[c.kind].e} ${esc(R[c.kind].label)} · code <b>${esc(c.code || '— (ancienne demande)')}</b> · bonus de ${fmt.eur((c.total || c.eur) - c.eur)} versé seulement si un nouveau joueur s'inscrit · ${fmt.time(c.at)}</small></div><b>${fmt.eur(c.eur)}</b>
         <button class="btn btn-sm" data-cproof="${esc(c.id)}" data-u="${esc(u.uid)}">👁️</button><button class="btn btn-sm btn-buy" data-cok="${esc(c.id)}" data-u="${esc(u.uid)}">✅</button><button class="btn btn-sm btn-sell" data-cno="${esc(c.id)}" data-u="${esc(u.uid)}">❌</button></div>`).join('')}</div>` : '';
     };
     const render = () => {

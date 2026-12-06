@@ -7,11 +7,17 @@
   const G = TC.Game, N = TC.Net, S = () => G.state;
   const SH = TC.Share = { GOAL: 100 };
   // récompenses de partage, validées à la main par le créateur (mode créateur → Demandes de récompense)
+  // Système v2 : le créateur valide la capture (20 % tout de suite), les 80 % restants sont versés automatiquement dès qu'un NOUVEAU joueur
+  // s'inscrit avec ton lien dans les 7 jours après ta publication. Plus de « story privée » : elle ne rapporte rien et ne peut pas être vérifiée.
   SH.REWARDS = {
-    snap_pub: { e: '👻', label: 'Story Snap publique', eur: 400 },
-    snap_priv: { e: '🔒', label: 'Story Snap privée', eur: 200 },
-    whatsapp: { e: '💬', label: 'Partage WhatsApp', eur: 200 },
+    snap_pub: { e: '👻', label: 'Story Snap publique', eur: 40e6 },
+    insta: { e: '📸', label: 'Story ou post Instagram public', eur: 40e6 },
+    tiktok: { e: '🎵', label: 'Vidéo TikTok publique', eur: 80e6 },
+    whatsapp: { e: '💬', label: 'Statut WhatsApp', eur: 20e6 },
   };
+  SH.PART = 0.2;
+  const bigE = v => v >= 1e9 ? (v / 1e9) + ' Md€' : v >= 1e6 ? (v / 1e6) + ' M€' : fmt.eur(v);
+  const mkCode = () => 'TC-' + Math.random().toString(36).slice(2, 6).toUpperCase();
   // capture d'écran obligatoire, réduite (≈ 700 px, JPEG) pour rester légère
   function shrink(file) {
     return new Promise((res, rej) => {
@@ -21,14 +27,15 @@
       img.src = url;
     });
   }
-  function askProof(r) {
+  function askProof(r, code) {
     return new Promise(resolve => {
       let data = null, done = false;
       const md = TC.modal(`<h2>${r.e} ${r.label}</h2><div class="modal-body">
-        <p>Pour recevoir <b>${fmt.eur(r.eur)}</b>, ajoute la <b>capture d'écran</b> de ta ${r.label.toLowerCase()} où l'on voit le lien ou le nom du jeu${r.e === '💬' ? ' (message ou statut WhatsApp)' : ' et ton nom Snap'}.</p>
+        <p>Récompense : <b>${bigE(r.eur)}</b> (${Math.round(SH.PART * 100)} % après vérification, le reste quand <b>un nouveau joueur s'inscrit avec ton lien</b>).</p>
+        <div class="nbox warn">1️⃣ Écris ce code dans ta publication : <b style="font-size:1.4rem;letter-spacing:2px">${code}</b><br>2️⃣ Mets ton <b>lien d'invitation</b> ou le nom du jeu.<br>3️⃣ La publication doit être <b>PUBLIQUE</b> (pas « moi seul » ni « amis proches »).<br>4️⃣ Fais une <b>capture</b> où l'on voit le <b>code</b>, que c'est <b>public</b> (🌍 ou compteur de vues) et l'heure.</div>
         <label class="pf-pick"><input type="file" accept="image/*" id="pf-file"><span id="pf-txt">📷 Choisir la capture d'écran</span></label>
         <img id="pf-img" class="pf-img" alt="" hidden>
-        <p class="hint">Le créateur vérifie la capture puis te verse l'argent. Une demande par jour pour chaque type, jusqu'à dimanche. Les fausses captures sont refusées.</p>
+        <p class="hint">Une demande par jour pour chaque type. Captures sans le code, privées ou réutilisées : refusées. Sans nouveau joueur inscrit, tu ne reçois que ${Math.round(SH.PART * 100)} %.</p>
         <div class="modal-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-gold" id="pf-ok" disabled>Envoyer ma demande</button></div></div>`, { onClose: () => { if (!done) resolve(null); } });
       md.el.querySelector('#pf-file').onchange = async e => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -48,27 +55,27 @@
   const ST = { wait: '⏳ en attente', ok: '✅ payée', no: '❌ refusée' };
   SH.myClaimsHtml = () => { const L = (S().myClaims || []).slice(0, 6); return L.length ? `<div class="sh-mine"><b>Mes demandes</b>${L.map(m => { const r = SH.REWARDS[m.kind] || {}; return `<div class="${m.status}"><span>${r.e || ''} ${r.label || m.kind} · ${new Date(m.at).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}</span><b>${fmt.eur(m.eur, true)} ${ST[m.status] || ''}</b></div>`; }).join('')}${L.some(m => m.status === 'no') ? '<small>Refusée ? Tu peux renvoyer une meilleure capture (on doit voir le jeu et ton nom).</small>' : ''}</div>` : ''; };
   // encart pour l'onglet Amis
-  SH.block = () => !SH.claimOpen() || !N || !N.user ? '' : `<div class="panel sh-panel"><h3>📣 Gagne de l'argent en partageant <small>jusqu'à dimanche</small></h3>
-    <div class="sh-claims">${Object.entries(SH.REWARDS).map(([k, r]) => `<button class="btn btn-sm" data-claim="${k}">${r.e} ${r.label} : <b>+${fmt.eur(r.eur, true)}</b></button>`).join('')}</div>
-    <small class="muted">Poste le jeu, fais une capture d'écran, puis touche le bouton. Le créateur vérifie et te paie.</small>${SH.myClaimsHtml()}</div>`;
+  SH.block = () => !SH.claimOpen() || !N || !N.user ? '' : `<div class="panel sh-panel"><h3>📣 Gagne de l'argent en partageant <small>jusqu'au 31 décembre</small></h3>
+    <div class="sh-claims">${Object.entries(SH.REWARDS).map(([k, r]) => `<button class="btn btn-sm" data-claim="${k}">${r.e} ${r.label} : <b>jusqu'à ${bigE(r.eur)}</b></button>`).join('')}</div>
+    <small class="muted">Publie le jeu <b>en public</b> avec ton code, fais une capture, puis touche le bouton. 20 % tout de suite, le reste quand un nouveau joueur s'inscrit avec ton lien.</small>${SH.myClaimsHtml()}</div>`;
   // petit bouton toujours visible jusqu'à dimanche
   SH.chip = function () {
     let c = document.getElementById('sh-chip');
     if (!SH.claimOpen() || !N || !N.user || document.body.classList.contains('gated')) { if (c) c.remove(); return; }
     if (!c) { c = document.createElement('button'); c.id = 'sh-chip'; c.onclick = () => SH.popup(true); document.body.appendChild(c); }
     const wait = (S().myClaims || []).filter(m => m.status === 'wait').length;
-    c.innerHTML = wait ? `⏳ ${wait} demande${wait > 1 ? 's' : ''} en attente` : '📣 Story Snap = <b>400 €</b>';
+    c.innerHTML = wait ? `⏳ ${wait} demande${wait > 1 ? 's' : ''} en attente` : '📣 Partage public = <b>jusqu\'à 80 M€</b>';
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-claim]'); if (b && !b.closest('.modal')) SH.claim(b.dataset.claim); });
-  SH.CLAIM_END = Date.parse('2026-11-15T23:59:59+01:00'); // offre valable jusqu'à dimanche 15 novembre au soir
+  SH.CLAIM_END = Date.parse('2026-12-31T23:59:59+01:00'); // offre valable jusqu'au 31 décembre au soir
   SH.claimOpen = () => Date.now() <= SH.CLAIM_END;
   SH.claim = async function (kind) {
-    if (!SH.claimOpen()) return TC.toast('📣 L\'offre de partage est terminée (elle durait jusqu\'à dimanche).', 'info', 5000);
+    if (!SH.claimOpen()) return TC.toast('📣 L\'offre de partage est terminée (elle durait jusqu\'au 31 décembre).', 'info', 5000);
     const r = SH.REWARDS[kind]; if (!r || !N || !N.user || !N.profile) return TC.toast('Connecte-toi pour réclamer', 'bad');
     const day = S().claimDay || (S().claimDay = {});
     if (day[kind] === today()) return TC.toast(`Tu as déjà réclamé « ${r.label} » aujourd'hui. Reviens demain !`, 'info', 5000);
-    const proof = await askProof(r); if (!proof) return;
-    const c = { id: Math.random().toString(36).slice(2, 12), kind, eur: r.eur, at: Date.now(), proof: true };
+    const code = mkCode(), proof = await askProof(r, code); if (!proof) return;
+    const part = Math.round(r.eur * SH.PART), c = { id: Math.random().toString(36).slice(2, 12), kind, eur: part, total: r.eur, code, at: Date.now(), proof: true };
     // la capture est rangée dans la sauvegarde privée (lisible seulement par le joueur et le créateur)
     const pr = S().proofs || (S().proofs = {}); pr[c.id] = proof;
     Object.keys(pr).sort().slice(0, Math.max(0, Object.keys(pr).length - 4)).forEach(k => delete pr[k]); // garder les 4 dernières
@@ -77,11 +84,25 @@
     try { await N.db().collection('users').doc(N.user.uid).update({ shareClaims: list, updatedAt: Date.now() }); N.profile.shareClaims = list; }
     catch (e) { return TC.toast(N.errMsg(e), 'bad'); }
     day[kind] = today();
-    (S().myClaims || (S().myClaims = [])).unshift({ id: c.id, kind, eur: r.eur, at: c.at, status: 'wait' }); S().myClaims.length = Math.min(S().myClaims.length, 20);
+    (S().myClaims || (S().myClaims = [])).unshift({ id: c.id, kind, eur: part, total: r.eur, code, at: c.at, status: 'wait' }); S().myClaims.length = Math.min(S().myClaims.length, 20);
     G.save(true); SH.chip();
-    N.notifyPlayer(TC.ADMIN_UID, 'claim', { label: r.label, eur: r.eur });
-    TC.sound('ach'); TC.toast(`📣 Demande envoyée : ${fmt.eur(r.eur)} dès que le créateur a vérifié ta ${r.label.toLowerCase()} !`, 'ok', 6000);
+    N.notifyPlayer(TC.ADMIN_UID, 'claim', { label: r.label, eur: part });
+    TC.sound('ach'); TC.toast(`📣 Demande envoyée (code ${code}) : ${bigE(part)} dès que le créateur a vérifié, puis ${bigE(r.eur - part)} quand un nouveau joueur s'inscrit avec ton lien !`, 'ok', 9000);
   };
+  // bonus : 80 % versés quand un vrai nouveau joueur s'est inscrit avec ton lien dans les 7 jours après ta demande validée
+  SH.bonusCheck = function () {
+    if (!N || !N.user || !G.state || !S().owned) return;
+    const refs = (N.referrals || []).filter(x => x.real), list = S().myClaims || []; let paid = 0;
+    list.forEach(m => {
+      if (m.status !== 'ok' || m.bonusPaid || !m.total || m.total <= m.eur) return;
+      if (!refs.some(x => x.at >= m.at && x.at <= m.at + 7 * 86400000)) return;
+      const bonus = m.total - m.eur; m.bonusPaid = Date.now(); S().cash += bonus; if (TC.Weekly) TC.Weekly.flow(bonus);
+      S().log.unshift({ t: Date.now(), kind: 'bonus', eur: bonus, asset: '📣 Bonus de partage (nouveau joueur inscrit)' }); paid += bonus;
+    });
+    if (paid) { G.save(true); TC.sound && TC.sound('kaching'); TC.confetti && TC.confetti(120); TC.toast(`📣 Un nouveau joueur s'est inscrit grâce à toi : bonus de partage <b>+${bigE(paid)}</b> !`, 'ach', 8000); if (TC.App) TC.App.after(); }
+  };
+  if (N && N.on) N.on(t => { if (t === 'change' || t === 'linked' || t === 'referral') setTimeout(SH.bonusCheck, 800); });
+  setInterval(() => { if (!document.hidden) SH.bonusCheck(); }, 10 * 60000);
   const today = () => new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
 
   SH.count = async function () {
