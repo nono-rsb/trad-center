@@ -1,0 +1,39 @@
+{
+  "id": "grosse-maj-2026-12-06",
+  "emoji": "🛍️",
+  "title": "Énorme mise à jour : plein de choses à acheter !",
+  "tab": "shop",
+  "text": "Le jeu est de retour avec 33 nouveautés, pensées pour les gros portefeuilles.",
+  "push": {
+    "title": "🛍️ Énorme mise à jour : 33 nouveautés à acheter !",
+    "body": "Jets, hélicoptères, mégayachts, îles privées, châteaux, équipe de F1, colonie sur Mars… Les empires rapportent un revenu chaque heure. Viens voir !"
+  },
+  "items": [
+    {
+      "icon": "✈️",
+      "title": "Air & mer",
+      "text": "Hélicoptères, jets privés, Boeing 787 et A380 VIP, mégayacht de 140 m, sous-marin, dirigeable, jet supersonique et navette spatiale privée."
+    },
+    {
+      "icon": "🌍",
+      "title": "Empires",
+      "text": "Châteaux, île privée aux Maldives, station de ski, chaîne de télévision, écurie de F1, franchise de basket, compagnie aérienne, banque privée, ville nouvelle, micro-nation et colonie sur Mars. Chaque empire rapporte un revenu toutes les heures."
+    },
+    {
+      "icon": "💎",
+      "title": "11 pièces uniques",
+      "text": "Diamant Hope, squelette de T-Rex, œuf Fabergé, violon Stradivarius, tableau de maître, lingot d'or de 400 kg, Joyaux de la Couronne…"
+    },
+    {
+      "icon": "🏎️",
+      "title": "7 voitures d'exception",
+      "text": "Bugatti La Voiture Noire, Rolls-Royce Boat Tail, McLaren F1, Ferrari 250 GTO, Aston Martin Valkyrie, Bugatti Mistral et une Formule 1 de collection."
+    },
+    {
+      "icon": "🏆",
+      "title": "Le concours continue",
+      "text": "Invite des joueurs avec ton lien : 10 Md€ pour le 1er, jusqu'au 31 décembre."
+    }
+  ],
+  "button": "Voir la boutique 🛍️"
+}
