@@ -181,7 +181,7 @@
   C.pub = function () {
     const c = co(); if (!c) return null;
     return { n: c.name, k: c.key, e: C.SECT[c.sec].e, s: c.sec, f: c.form, v: Math.round(C.valuation(c)), st: c.status, lv: c.P, em: c.n, at: c.at,
-      tok: c.tok ? { n: c.tok.name, y: c.tok.sym, px: +c.tok.px.toPrecision(5), sold: Math.round(c.tok.sold), sup: c.tok.sup } : null };
+      tok: c.tok ? { p0: +(c.tok.px0 || c.tok.px).toPrecision(5), n: c.tok.name, y: c.tok.sym, px: +c.tok.px.toPrecision(5), sold: Math.round(c.tok.sold), sup: c.tok.sup } : null };
   };
   const hold = () => S().corpHold || (S().corpHold = {});
   C.holdValue = () => Object.values(S().corpHold || {}).reduce((t, h) => t + h.qty * h.px * 0.97, 0);
@@ -197,9 +197,11 @@
     const h = hold()[friend.uid] || (hold()[friend.uid] = { qty: 0, cost: 0, px: t.px }); h.qty = +(h.qty + qty).toFixed(4); h.cost = r2(h.cost + eur); h.px = t.px; h.sym = t.y; h.name = t.n; h.co = c.n; h.pseudo = friend.pseudo;
     dlog(eur, `🪙 Achat de ${qty} ${t.y} (${c.n})`); G.save(true); return qty;
   };
-  C.sell = function (uid) {
+  C.sell = function (uid, q) {
     const h = hold()[uid]; if (!h || h.qty <= 0) return { ok: false, msg: 'Rien à vendre.' };
-    const v = r2(h.qty * h.px * 0.97); S().cash += v; dlog(v, `🪙 Vente de ${h.qty} ${h.sym} (${h.co})`); delete hold()[uid]; G.save(true); return { ok: true, v };
+    q = q == null ? h.qty : Math.min(h.qty, +q); if (!(q > 0)) return { ok: false, msg: 'Quantité invalide.' };
+    const v = r2(q * h.px * 0.97); S().cash += v; dlog(v, `🪙 Vente de ${q} ${h.sym} (${h.co})`);
+    h.cost = r2(h.cost * (1 - q / h.qty)); h.qty = +(h.qty - q).toFixed(4); if (h.qty <= 0.0001) delete hold()[uid]; G.save(true); return { ok: true, v };
   };
   C.refreshHold = function () { (net() && net().friends || []).forEach(f => { const h = (S().corpHold || {})[f.uid]; if (h && f.co) h.px = f.co.st === 'liquide' || !f.co.tok ? 0 : f.co.tok.px; }); };
   C.board = async function () {
@@ -214,9 +216,9 @@
   const pxf = v => fmt.eur(v);
   C.panel = function () {
     if (!S().owned) return ''; const c = co();
-    if (!c) return `<div class="panel corp-panel"><h3>🏢 Deviens entrepreneur</h3><p class="muted">Crée ta vraie entreprise : nom, statut juridique, Kbis, salariés, TVA, impôts… et même ta propre monnaie. Tes amis pourront investir.</p><button class="btn btn-gold" data-corp="new">🚀 Créer mon entreprise</button> <button class="btn btn-sm" data-corp="market">🌍 Voir les entreprises</button></div>`;
+    if (!c) return `<div class="panel corp-panel"><h3>🏢 Deviens entrepreneur</h3><p class="muted">Crée ta vraie entreprise : nom, statut juridique, Kbis, salariés, TVA, impôts… et même ta propre monnaie. Tes amis pourront investir.</p><button class="btn btn-gold" data-corp="new">🚀 Créer mon entreprise</button> <button class="btn btn-sm" data-corp="market">🪙 Bourse des monnaies</button></div>`;
     const st = c.status === 'immat' ? `⏳ Kbis attendu ${dt(c.regAt)}` : c.status === 'liquide' ? '💀 Liquidée' : `${fmt.eur(C.profitH(c) * 24)} / jour`;
-    return `<div class="panel corp-panel"><h3>${C.SECT[c.sec].e} ${esc(c.name)} <small>${C.FORM[c.form].n}</small></h3><div class="kv"><span>Trésorerie</span><b>${fmt.eur(c.tre)}</b><span>Résultat</span><b>${st}</b>${c.tok ? `<span>Monnaie ${esc(c.tok.sym)}</span><b>${pxf(c.tok.px)}</b>` : ''}</div><button class="btn btn-gold btn-sm" data-corp="dash">📊 Gérer</button> <button class="btn btn-sm" data-corp="market">🌍 Entreprises</button></div>`;
+    return `<div class="panel corp-panel"><h3>${C.SECT[c.sec].e} ${esc(c.name)} <small>${C.FORM[c.form].n}</small></h3><div class="kv"><span>Trésorerie</span><b>${fmt.eur(c.tre)}</b><span>Résultat</span><b>${st}</b>${c.tok ? `<span>Monnaie ${esc(c.tok.sym)}</span><b>${pxf(c.tok.px)}</b>` : ''}</div><button class="btn btn-gold btn-sm" data-corp="dash">📊 Gérer</button> <button class="btn btn-sm" data-corp="market">🪙 Bourse des monnaies</button></div>`;
   };
   const inp = (id, ph) => `<div class="frin"><input id="${id}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${ph || 'Montant'}"><span>€</span></div>`;
   const shell = (title, cls) => TC.modal(`<h2>${title}</h2><div class="modal-body corp-body"></div><div class="modal-actions"><button class="btn btn-ghost" data-close>Fermer</button></div>`, { cls: 'corp-modal ' + (cls || '') });
@@ -305,19 +307,19 @@
   };
 
   C.market = async function () {
-    const md = shell('🌍 Entreprises des joueurs'), el = md.el, b = () => el.querySelector('.corp-body');
+    const md = shell('🪙 Bourse des monnaies'), el = md.el, b = () => el.querySelector('.corp-body');
     b().innerHTML = '<p class="muted">Chargement…</p>';
     let rows = []; try { rows = await C.board(); } catch (e) { b().innerHTML = '<p class="muted">Impossible de charger pour l\'instant.</p>'; return; }
     C.refreshHold(); const friends = new Set(((net() && net().friends) || []).map(f => f.uid)), me = net() && net().user && net().user.uid;
     const H = S().corpHold || {};
     const draw = () => {
-      b().innerHTML = (Object.keys(H).length ? `<h4>🪙 Mes jetons</h4>${Object.entries(H).map(([uid, h]) => `<div class="corp-co"><div><b>${esc(h.name)} · ${esc(h.sym)}</b><small>${esc(h.co)} · ${h.qty} jetons · ${fmt.eur(h.qty * h.px * 0.97)} (acheté ${fmt.eur(h.cost)})</small></div><button class="btn btn-sm" data-sell="${esc(uid)}">Vendre</button></div>`).join('')}` : '')
-        + `<h4>Classement par valeur</h4>` + (rows.length ? rows.map(r => { const c = r.co, t = c.tok, ok = t && c.st === 'actif' && friends.has(r.uid);
-          return `<div class="corp-co"><div><b>${c.e} ${esc(c.n)}</b><small>${esc(r.pseudo || '?')} · ${C.FORM[c.f] ? C.FORM[c.f].n : ''} · valeur ${fmt.eur(c.v, true)}${c.st === 'liquide' ? ' · 💀 liquidée' : ''}${t ? ` · 🪙 ${esc(t.y)} ${pxf(t.px)}` : ''}</small></div>${t && c.st === 'actif' && r.uid !== me ? (ok ? `<button class="btn btn-gold btn-sm" data-inv="${esc(r.uid)}">Investir</button>` : '<small class="muted">Amis seulement</small>') : ''}</div>`; }).join('') : '<p class="muted">Aucune entreprise pour l\'instant. Sois le premier !</p>');
+      b().innerHTML = (Object.keys(H).length ? `<h4>🪙 Mes jetons</h4>${Object.entries(H).map(([uid, h]) => `<div class="corp-co"><div><b>${esc(h.name)} · ${esc(h.sym)}</b><small>${esc(h.co)} · ${h.qty} jetons · ${fmt.eur(h.qty * h.px * 0.97)} (acheté ${fmt.eur(h.cost)})</small></div><input class="sell-q" data-q="${esc(uid)}" type="number" min="0" step="any" placeholder="Qté (tout)" style="width:92px"><button class="btn btn-sm" data-sell="${esc(uid)}">Vendre</button></div>`).join('')}` : '')
+        + `<h4>Monnaies des joueurs</h4>` + (rows.filter(r => r.co.tok).length ? rows.filter(r => r.co.tok).map(r => { const c = r.co, t = c.tok, ok = t && c.st === 'actif' && friends.has(r.uid);
+          return `<div class="corp-co"><div><b>${c.e} ${esc(c.n)}</b><small>${esc(r.pseudo || '?')} · ${C.FORM[c.f] ? C.FORM[c.f].n : ''} · valeur ${fmt.eur(c.v, true)}${c.st === 'liquide' ? ' · 💀 liquidée' : ''}${t && t.p0 ? ` · ${t.px >= t.p0 ? '▲' : '▼'} ${((t.px / t.p0 - 1) * 100).toFixed(1)} %` : ''}${t ? ` · 🪙 ${esc(t.y)} ${pxf(t.px)}` : ''}</small></div>${t && c.st === 'actif' && r.uid !== me ? (ok ? `<button class="btn btn-gold btn-sm" data-inv="${esc(r.uid)}">Investir</button>` : '<small class="muted">Amis seulement</small>') : ''}</div>`; }).join('') : '<p class="muted">Aucune monnaie lancée pour l\'instant. Crée ton entreprise (SAS) puis lance la tienne !</p>');
     };
     el.onclick = async e => {
       if (e.target === el || e.target.closest('.modal-x') || e.target.closest('[data-close]')) return md.close();
-      const s = e.target.closest('[data-sell]'); if (s) { const r = C.sell(s.dataset.sell); if (r.ok) { TC.sound('cash'); TC.toast(`🪙 Vendu : +${fmt.eur(r.v)}`, 'ok'); if (TC.App && TC.App.after) TC.App.after(); } draw(); return; }
+      const s = e.target.closest('[data-sell]'); if (s) { const r = C.sell(s.dataset.sell, (el.querySelector('[data-q="' + s.dataset.sell + '"]') || {}).value || null); if (r.ok) { TC.sound('cash'); TC.toast(`🪙 Vendu : +${fmt.eur(r.v)}`, 'ok'); if (TC.App && TC.App.after) TC.App.after(); } draw(); return; }
       const i = e.target.closest('[data-inv]'); if (i) {
         const f = rows.find(r => r.uid === i.dataset.inv), t = f.co.tok;
         const md2 = TC.modal(`<h2>🪙 Investir dans ${esc(f.co.n)}</h2><div class="modal-body"><p>${esc(t.n)} (${esc(t.y)}) · prix <b>${pxf(t.px)}</b>. L'argent va directement à ${esc(f.pseudo)}. Frais de courtage 1 %.</p>${inp('iv-amt', 'Montant à investir')}<p class="err" id="iv-err"></p><small class="muted">Ton cash : ${fmt.eur(S().cash)}</small></div><div class="modal-actions"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-gold" id="iv-go">Investir</button></div>`);
