@@ -1,12 +1,5 @@
 {
   "info": "Questions des joueurs sans réponse (anonymes). Réponses : answers.json sur main.",
-  "updated": 1795939831107,
-  "questions": [
-    {
-      "id": "Xo5lJnmx1k7eir",
-      "type": "question",
-      "q": "C'est où là cripto , tu l'as enlever ?",
-      "t": 1795939831107
-    }
-  ]
+  "updated": 0,
+  "questions": []
 }
