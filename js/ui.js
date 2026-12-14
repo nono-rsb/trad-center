@@ -123,7 +123,7 @@
     if (type === 'chest' && TC.Chest.isSpinning()) return; // ne pas effacer la roulette en cours
     if (type === 'chest') { $('#tab-shop').innerHTML = shopSeg(type) + '<div id="chest-root"></div>'; TC.Chest.render($('#chest-root')); return; }
     const T = TC.SHOP_TYPES[type]; const cash = S().cash;
-    let items = TC.SHOP.filter(i => i.type === type && (!i.limited || TC.season.noel));
+    let items = TC.SHOP.filter(i => i.type === type && !i.hidden && (!i.limited || TC.season.noel));
     items = items.slice().sort((x, y) => UI.shopSort === 'asc' ? x.price - y.price : y.price - x.price);
     const ownedCount = id => S().owned.filter(o => o.item === id).length;
     $('#tab-shop').innerHTML = `
