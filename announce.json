@@ -1,17 +1,34 @@
 {
-  "id": "anniv-createur-2026-12-16",
+  "id": "anniv-xxl-2026-12-16",
   "emoji": "🎂",
-  "title": "Mercredi 16 décembre : c'est l'anniversaire du créateur !",
+  "title": "🎂 Mercredi 16 : méga fête d'anniversaire !",
   "tab": "home",
-  "text": "Pour fêter ça, un événement spécial est prévu dans le jeu.",
+  "text": "Pour l'anniversaire du créateur, une journée d'événement géante t'attend mercredi 16 décembre.",
   "push": {
-    "title": "🎂 Mercredi 16 : anniversaire du créateur !",
-    "body": "Connecte-toi mercredi 16 décembre : un gâteau-cadeau t'attend, proportionnel à ta fortune. Sois là le jour J !"
+    "title": "🎂 Mercredi 16 : méga fête d'anniversaire !",
+    "body": "4 gâteaux-cadeaux dans la journée (8 h, 12 h, 16 h, 20 h) + un Gâteau d'or massif offert si tu les ouvres tous. Ne rate rien !"
   },
   "items": [
-    { "icon": "🎁", "title": "Un gâteau-cadeau pour tout le monde", "text": "Le mercredi 16 décembre, ouvre ton gâteau : tu reçois 1,6 % de ta fortune (entre 1 000 € et 16 Md€)." },
-    { "icon": "📅", "title": "Uniquement le jour J", "text": "Le cadeau est disponible toute la journée du 16 décembre, une seule fois par joueur." },
-    { "icon": "🏆", "title": "Le concours continue", "text": "Invite des joueurs avec ton lien : 10 Md€ pour le 1er, jusqu'au 31 décembre." }
+    {
+      "icon": "🎁",
+      "title": "4 gâteaux dans la journée",
+      "text": "À 8 h, 12 h, 16 h et 20 h le 16 décembre : chaque gâteau donne 1 % de ta fortune (1 000 € à 10 Md€)."
+    },
+    {
+      "icon": "🏆",
+      "title": "Le Gâteau d'or massif",
+      "text": "Ouvre les 4 gâteaux et reçois gratuitement cette pièce de collection en or (valeur 1 Md€)."
+    },
+    {
+      "icon": "🎈",
+      "title": "Ballons et confettis",
+      "text": "Le jeu est décoré toute la journée, avec un bouton 🎁 pour ouvrir tes gâteaux."
+    },
+    {
+      "icon": "🏁",
+      "title": "Le concours continue",
+      "text": "Invite des joueurs avec ton lien : 10 Md€ pour le 1er, jusqu'au 31 décembre."
+    }
   ],
-  "button": "Super ! 🎂"
+  "button": "J'y serai ! 🎂"
 }
