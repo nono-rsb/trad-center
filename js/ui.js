@@ -185,6 +185,7 @@
       <div class="panel style-card"><button class="av-btn" data-style="">${TC.Style.avatar(me, 'xl')}<i>🎨</i></button>
         <div><h3>🎨 Mon style ${TC.Style.badge(me)}</h3><p class="muted">Casquettes, lunettes, chaînes, sneakers et cadres de grandes marques pour habiller ton avatar.</p>
         <div class="style-actions"><button class="btn btn-gold" data-style="hat">Personnaliser</button>${plus ? '' : `<button class="btn btn-plus" onclick="TC.Style.plusInfo()"><span class="vbadge">✓</span> Devenir vérifié</button>`}</div></div></div>
+      <button class="btn btn-gold btn-xl" data-sharehub style="width:100%;margin:8px 0">💰 Partager ma fortune (carte pour tes stories)</button>
       ${starIt ? `<div class="hero">${TC.itemVis(starIt, 'hero-vis')}<div class="hero-txt"><small>⭐ Pièce maîtresse</small><h2>${esc(starIt.brand)} ${esc(starIt.model)}</h2><b>${fmt.eur(star.price)}</b></div></div>` : ''}
       <div class="cards">
         <div class="card"><span>🏆</span><label>Objets possédés</label><b>${s.owned.length}</b></div>
