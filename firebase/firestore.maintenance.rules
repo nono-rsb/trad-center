@@ -1,0 +1,13 @@
+rules_version = '2';
+// RÈGLES DE MAINTENANCE (gel total) : plus aucune écriture, sauf le créateur.
+// À copier dans : console Firebase → Firestore Database → Règles → Publier. Pour rouvrir le jeu, republier firebase/firestore.rules.
+// Effet : sauvegardes, transferts, nouveaux comptes, demandes d'ami… sont refusés pour toutes les versions du jeu, même anciennes.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() { return request.auth != null && request.auth.uid == 'elSOuyaP2GZqW4ARw3Wy5zUbtjl1'; }
+    match /{document=**} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+  }
+}
