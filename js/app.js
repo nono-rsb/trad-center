@@ -323,7 +323,7 @@
     gta(); setInterval(gta, 1000); snow();
     if (TC.season.noel) setTimeout(noelWelcome, 1800); // fenêtre de l'événement : décembre seulement
     { const tc = document.querySelector('meta[name=theme-color]'); if (tc) { if (TC.season.noel) tc.content = '#0b1d1a'; else tc.content = '#1a1625'; } }
-    setTimeout(() => TC.loadImages(), 300);
+    setTimeout(() => TC.loadImages(), 6000);
     // liens ouverts depuis une notification : ?a=BTC ou ?tab=social
     const qs = new URLSearchParams(location.search);
     if (qs.get('tab')) setTimeout(() => setTab(qs.get('tab')), 0);
